@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# локальные настройки и рабочие данные
+*.local.toml
+/config.toml
+/work/
+*.cf
+*.cfe
+.env
+
+# секреты и данные сервиса
+/secrets/
+/data/
+release-notes.md
+api-response.json
+/dist/
+/public/

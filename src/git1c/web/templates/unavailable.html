@@ -1,0 +1,8 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Сервис временно недоступен</h1>
+{{ ui.notice("warning", "Нет связи с базой данных сервиса. Перенос продолжится сам, когда связь восстановится: worker ждёт и повторяет попытки.", title="База данных недоступна") }}
+<p><a class="btn" href="{{ retry }}">{{ ui.icon("refresh-cw") }}Повторить</a></p>
+{% endblock %}

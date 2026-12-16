@@ -1,0 +1,65 @@
+name: Ошибка
+description: Сервис работает не так, как описано в документации
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Уберите из текста и вывода внутренние адреса, имена пользователей, пароли и токены. Об уязвимостях сообщайте закрытым сообщением, не здесь.
+  - type: input
+    id: version
+    attributes:
+      label: Версия git1c
+      description: Подвал веб-интерфейса, файл VERSION архива развёртывания или `git1c --version`
+      placeholder: 0.8.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Способ установки
+      options:
+        - Docker Compose
+        - Служба Linux
+        - Служба Windows
+        - Утилита git1c sync
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: ОС машины worker и версия платформы 1С
+      placeholder: Ubuntu 24.04, 8.3.27.1936
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Источник версий
+      options:
+        - Конфигуратор
+        - tool1cd
+        - Файлы cf и cfe
+        - Не относится к переносу
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло
+      description: Что делали, что ожидали и что получили. Вид сбоя и текст ошибки со страницы задания.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести
+      placeholder: |
+        1. …
+        2. …
+  - type: textarea
+    id: logs
+    attributes:
+      label: Вывод git1c doctor и журнал worker
+      description: Фрагмент журнала worker за время задания.
+      render: text

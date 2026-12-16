@@ -1,0 +1,142 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_tables.html" as tables with context %}
+{% block content %}
+{% set job = row.job %}
+{% set active_job = job and job.state in ("queued", "running") %}
+{% call ui.page_header(repo.name, row.status, subtitle=("Расширение " ~ repo.extension_name if repo.extension_name else "Основная конфигурация") ~ " · проект 1С " ~ base.name) %}
+  {{ ui.action("/repositories/" ~ repo.id ~ "/sync", "Запустить перенос", "play", "primary",
+       disabled_reason=("Хранилище конфигурации отключено: сначала возобновите опрос" if not repo.active else ("Перенос уже в очереди или выполняется" if active_job else ""))) }}
+  {% if repo.active %}
+  {{ ui.action("/repositories/" ~ repo.id ~ "/pause", "Приостановить", "pause") }}
+  {% else %}
+  {{ ui.action("/repositories/" ~ repo.id ~ "/resume", "Возобновить", "play") }}
+  {% endif %}
+  {{ ui.action("/repositories/" ~ repo.id ~ "/check", "Проверить подключение", "refresh-cw",
+       disabled_reason="Идёт перенос: проверьте после его завершения" if active_job and job.kind != "check" else "") }}
+  <a class="btn secondary" href="/repositories/{{ repo.id }}/edit">{{ ui.icon("pencil") }}Изменить</a>
+  {{ ui.action("/repositories/" ~ repo.id ~ "/delete", "Удалить", "trash-2", "danger-outline",
+       disabled_reason="Идёт перенос: удалите после его завершения или отмены" if job and job.state == "running" else "",
+       confirm_url="/repositories/" ~ repo.id ~ "/delete") }}
+{% endcall %}
+
+<div id="live"{% if live %} hx-get="/repositories/{{ repo.id }}" hx-trigger="every 10s" hx-select="#live" hx-target="#live" hx-swap="outerHTML" data-live{% endif %}>
+  {% set fail = failure(job) %}
+  {% if conflict %}
+  <div class="notice tone-warning" role="status">
+    {{ ui.icon("triangle-alert") }}
+    <div>
+      <strong>В проекте GitLab другая история: перенос остановлен</strong>
+      <div>В ветке {{ repo.branch }} проекта {{ base.group_path }}/{{ repo.project_path }} —
+        {% if conflict.repo_id and conflict.version is not none %}перенос другого хранилища конфигурации до версии {{ conflict.version }}{% else %}коммиты, созданные не переносом{% endif %};
+        последний коммит <code>{{ conflict.sha[:12] }}</code> «{{ conflict.subject }}», {{ conflict.author }}.
+        Укажите другую группу или путь проекта либо перенесите историю хранилища конфигурации поверх этой истории.</div>
+      <p>{{ ui.action("", "Перенести поверх истории", "git-branch", "secondary", confirm_url="/repositories/" ~ repo.id ~ "/accept-history") }}</p>
+    </div>
+  </div>
+  {% elif job and job.state == "failed" and fail %}
+  {{ ui.notice("danger", "Перенос остановлен. " ~ fail.hint, title=fail.title, details=job.last_error) }}
+  {% elif job and job.state == "queued" and fail %}
+  {{ ui.notice("warning", fail.hint, title=fail.title ~ ": перенос будет повторён", details=job.last_error) }}
+  {% endif %}
+  {% if active_job %}
+  <p class="live-note">{{ ui.icon("refresh-cw") }}Задание <a href="/jobs/{{ job.id }}">№{{ job.id }}</a>: {{ job_status(job).label | lower }}. Страница обновляется сама.</p>
+  {% endif %}
+  <div class="cards">
+    <section class="card" aria-labelledby="h-state">
+      <h2 id="h-state">Состояние</h2>
+      {{ ui.facts([
+        ("Обнаружено версий", row.state.discovered | number),
+        ("Закоммичено", row.state.committed | number),
+        ("Опубликовано в GitLab", row.state.pushed | number),
+        ("Последний перенос", row.done_at | local_time(relative=True)),
+      ]) }}
+    </section>
+    <section class="card" aria-labelledby="h-source">
+      <h2 id="h-source">Источник</h2>
+      {% set storage = repo.storage %}
+      {% set addresses = repo.storage_addresses() | map(attribute=1) | join(", ") %}
+      {% if repo.source_kind == "tool1cd" %}
+      {{ ui.facts([
+        ("Вид", SOURCE_KINDS[repo.source_kind]),
+        ("Хранилище", storage.name if storage else "не выбрано"),
+        ("Имя хранилища конфигурации", repo.storage_name),
+        ("Каталог хранилища", repo.depot_path or "у хранилища нет каталога файлов"),
+      ]) }}
+      {% elif repo.source_kind == "designer" %}
+      {{ ui.facts([
+        ("Вид", SOURCE_KINDS[repo.source_kind]),
+        ("Хранилище", storage.name if storage else "не выбрано"),
+        ("Имя хранилища конфигурации", repo.storage_name),
+        ("Адреса (по порядку попыток)", addresses),
+        ("Пользователь", repo.repository_user),
+        ("Пароль хранилища", "задан" if secrets.repository_password else ui.status({"key": "warn", "label": "не задан", "tone": "warning", "icon": "triangle-alert"})),
+        ("Служебная база", infobase.name ~ " (" ~ infobase.connection ~ ")" if infobase else "не выбрана"),
+        ("Источник лицензий", license.name if license else "—"),
+      ]) }}
+      {% else %}
+      {{ ui.facts([("Вид", SOURCE_KINDS.get(repo.source_kind, repo.source_kind)), ("Файл", base.drop_dir ~ "/" ~ repo.drop_file if base.drop_dir else repo.drop_file)]) }}
+      {% endif %}
+    </section>
+    <section class="card" aria-labelledby="h-gitlab">
+      <h2 id="h-gitlab">GitLab</h2>
+      {{ ui.facts([
+        ("Проект", base.group_path ~ "/" ~ repo.project_path),
+        ("Ветка", repo.branch),
+        ("Подключение", conn.name if conn else "—"),
+      ]) }}
+      {% if project_url %}<p><a href="{{ project_url }}" rel="noopener" target="_blank">Открыть проект в GitLab{{ ui.icon("external-link") }}</a></p>{% endif %}
+    </section>
+    <section class="card" aria-labelledby="h-sync">
+      <h2 id="h-sync">Перенос</h2>
+      {{ ui.facts([
+        ("Опрос", ("каждые " ~ repo.poll_interval_minutes ~ " мин") if repo.active else "приостановлен"),
+        ("Версия платформы", repo.platform_version),
+        ("Часовой пояс", repo.timezone),
+        ("Начальная версия", repo.start_version | number),
+      ]) }}
+    </section>
+  </div>
+</div>
+
+{{ ui.tabs([("versions", "?tab=versions", "Версии"), ("jobs", "?tab=jobs", "Задания")], tab) }}
+{% if tab == "versions" %}
+  {% if versions %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Версии хранилища конфигурации">
+  <table class="responsive">
+    <caption class="sr-only">Версии хранилища конфигурации</caption>
+    <thead><tr><th scope="col" class="num">Версия</th><th scope="col">Дата</th><th scope="col">Автор</th><th scope="col">Комментарий</th><th scope="col">Метка</th><th scope="col">Коммит</th><th scope="col">В GitLab</th></tr></thead>
+    <tbody>
+      {% for v in versions %}
+      <tr>
+        <td data-label="Версия" class="num mono">{{ v.number }}</td>
+        <td data-label="Дата">{{ v.stored_at | zoned_time(repo.timezone) }}</td>
+        <td data-label="Автор">{{ v.author_login }}</td>
+        <td data-label="Комментарий" class="truncate" title="{{ v.comment }}">{{ v.comment | first_line(100) or "—" }}</td>
+        <td data-label="Метка">{{ v.label or "—" }}</td>
+        <td data-label="Коммит">{{ v.commit_sha | ident }}</td>
+        <td data-label="В GitLab">{{ v.pushed_at | local_time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {{ ui.pagination(pager) }}
+  {% else %}
+  <p class="muted">Версии появятся после первого опроса хранилища конфигурации.</p>
+  {% endif %}
+{% else %}
+  {% if jobs %}
+  {{ tables.job_table(jobs, show_object=False, started=job_starts) }}
+  {{ ui.pagination(pager) }}
+  {% else %}
+  <p class="muted">Заданий ещё не было.</p>
+  {% endif %}
+{% endif %}
+<div class="meta">
+  <span>ID {{ repo.id }}</span>
+  <span>Ключ {{ repo.repo_key | ident(12) }}</span>
+  <span>Создано {{ repo.created_at | local_time }}</span>
+  <span>Изменено {{ repo.updated_at | local_time }}</span>
+</div>
+{% endblock %}

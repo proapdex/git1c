@@ -1,0 +1,26 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}{% if rows %}<a class="btn" href="/settings/vendors/new">{{ ui.icon("plus") }}Добавить поставщика</a>{% endif %}{% endblock %}
+{% block settings %}
+<p>Конфигурации поставщиков из сведений о поддержке. Новые поставщики добавляются сами при переносе; здесь можно поправить вид слоя и имя ветки.</p>
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Поставщики">
+<table class="responsive">
+  <caption class="sr-only">Поставщики</caption>
+  <thead><tr><th scope="col">Поставщик</th><th scope="col">Конфигурация</th><th scope="col">Вид слоя</th><th scope="col">Ветка</th></tr></thead>
+  <tbody>
+    {% for v in rows %}
+    <tr>
+      <td data-label="Поставщик"><a class="row-link" href="/settings/vendors/{{ v.id }}">{{ v.vendor_name }}</a></td>
+      <td data-label="Конфигурация">{{ v.config_name }}</td>
+      <td data-label="Вид слоя">{{ VENDOR_KINDS.get(v.kind, v.kind) }}</td>
+      <td data-label="Ветка" class="mono">vendor/{{ v.slug }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+{{ ui.empty("Поставщиков пока нет", "Они появятся после переноса хранилища конфигурации на поддержке.", "/settings/vendors/new", "Добавить поставщика") }}
+{% endif %}
+{% endblock %}

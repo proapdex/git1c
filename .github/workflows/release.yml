@@ -1,0 +1,72 @@
+# Выпуск git1c по тегу vX.Y.Z на коммите main: проверка тега, образы api и worker
+# в GitHub Container Registry, архив развёртывания и GitHub Release с описанием из CHANGELOG.md.
+# Скрипты те же, что во внутреннем CI; переменные CI_* задаются из контекста GitHub.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Выпуски создаются по одному, даже если теги поставлены подряд.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CI_COMMIT_TAG: ${{ github.ref_name }}
+  CI_COMMIT_SHA: ${{ github.sha }}
+  CI_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sh ci/release-check.sh
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Образы и архив развёртывания
+        env:
+          CI_REGISTRY: ghcr.io
+          CI_REGISTRY_USER: ${{ github.actor }}
+          CI_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          CI_REGISTRY_IMAGE="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          export CI_REGISTRY_IMAGE
+          sh ci/build.sh "${CI_COMMIT_TAG#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sh ci/notes.sh "${CI_COMMIT_TAG#v}"
+          gh release create "$CI_COMMIT_TAG" dist/* --verify-tag --title "$CI_COMMIT_TAG" --notes-file release-notes.md

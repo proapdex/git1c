@@ -1,0 +1,22 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block content %}
+<div class="confirm">
+  <h1 class="h3" id="dialog-title">{{ heading }}</h1>
+  <p>{{ text }}</p>
+  <form method="post" action="{{ action }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for k, v in (extra_hidden or {}).items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    {% if confirm_name %}
+    <div class="field">
+      <label for="confirm-name">{{ confirm_label or "Для подтверждения введите название" }}: <strong>{{ confirm_name }}</strong></label>
+      <input type="text" id="confirm-name" name="confirm_name" autocomplete="off" data-confirm-name="{{ confirm_name }}" autofocus>
+    </div>
+    {% endif %}
+    <div class="form-actions">
+      <button type="submit" class="btn danger">{{ button }}</button>
+      <a class="btn secondary" href="{{ back_url }}" data-close>{{ cancel_label or "Отмена" }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

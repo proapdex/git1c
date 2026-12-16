@@ -1,0 +1,25 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}{% if rows %}<a class="btn" href="/settings/infobases/new">{{ ui.icon("plus") }}Добавить базу</a>{% endif %}{% endblock %}
+{% block settings %}
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Служебные базы">
+<table class="responsive">
+  <caption class="sr-only">Служебные базы</caption>
+  <thead><tr><th scope="col">Название</th><th scope="col">Строка подключения</th><th scope="col">Источник лицензий</th><th scope="col" class="num">Хранилищ конфигураций</th></tr></thead>
+  <tbody>
+    {% for b in rows %}
+    <tr>
+      <td data-label="Название"><a class="row-link" href="/settings/infobases/{{ b.id }}">{{ b.name }}</a></td>
+      <td data-label="Строка подключения" class="mono truncate" title="{{ b.connection }}">{{ b.connection }}</td>
+      <td data-label="Источник лицензий">{% if b.license_source_id %}{{ licenses.get(b.license_source_id, "—") }}{% else %}<span class="badge tone-warning">{{ ui.icon("triangle-alert") }}<span>не задан</span></span>{% endif %}</td>
+      <td data-label="Хранилищ конфигураций" class="num">{{ used.get(b.id, 0) | number }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+{{ ui.empty("Служебных баз пока нет", "Служебная база нужна хранилищам конфигураций с источником «Конфигуратор»: через неё конфигуратор читает хранилище конфигурации. Одна база обслуживает хранилища конфигураций на той же версии платформы.", "/settings/infobases/new", "Добавить базу") }}
+{% endif %}
+{% endblock %}

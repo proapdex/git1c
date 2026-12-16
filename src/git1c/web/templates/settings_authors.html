@@ -1,0 +1,25 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}{% if rows %}<a class="btn" href="/settings/authors/new">{{ ui.icon("plus") }}Добавить автора</a>{% endif %}{% endblock %}
+{% block settings %}
+<p>Имя и почта автора коммитов для пользователя хранилища. Без сопоставления автор — логин и адрес вида <code>логин@repo.1c.local</code>.</p>
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Авторы">
+<table class="responsive">
+  <caption class="sr-only">Авторы</caption>
+  <thead><tr><th scope="col">Пользователь хранилища</th><th scope="col">Имя</th><th scope="col">Почта</th></tr></thead>
+  <tbody>
+    {% for a in rows %}
+    <tr>
+      <td data-label="Пользователь хранилища"><a class="row-link" href="/settings/authors/{{ a.id }}">{{ a.login }}</a></td>
+      <td data-label="Имя">{{ a.name }}</td>
+      <td data-label="Почта" class="mono">{{ a.email }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+{{ ui.empty("Сопоставлений пока нет", "Добавьте автора, чтобы коммиты пользователя хранилища были с его именем и почтой.", "/settings/authors/new", "Добавить автора") }}
+{% endif %}
+{% endblock %}

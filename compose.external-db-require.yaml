@@ -1,0 +1,21 @@
+# Внешний PostgreSQL без проверки сертификата сервера: TLS (sslmode=require) и вход SCRAM
+# с привязкой к каналу (channel_binding=require). Подмену сервера при этом выявляет привязка:
+# без пароля пользователя подставной сервер не завершит вход.
+#   docker compose -f compose.yaml -f compose.external-db-require.yaml up -d
+# Нужны: GIT1C_EXTERNAL_DATABASE_URL в .env (без пароля, с ?channel_binding=require),
+# secrets/db_password. Если у сервера есть сертификат от вашего CA, используйте
+# compose.external-db.yaml (verify-full).
+
+x-external: &external
+  GIT1C_DATABASE_URL: ${GIT1C_EXTERNAL_DATABASE_URL:?укажите GIT1C_EXTERNAL_DATABASE_URL в .env}
+  GIT1C_DATABASE_SSLMODE: require
+
+services:
+  db:
+    profiles: ["bundled-db"]  # встроенная база не запускается
+  migrate:
+    environment: *external
+  api:
+    environment: *external
+  worker:
+    environment: *external

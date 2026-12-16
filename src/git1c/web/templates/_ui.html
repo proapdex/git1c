@@ -1,0 +1,198 @@
+{#- Компоненты интерфейса. Вид — по брендбуку ProApdex style, поведение — по «Правилам интерфейсов». -#}
+
+{% macro icon(name, cls="") -%}
+<svg class="icon {{ cls }}" aria-hidden="true" focusable="false"><use href="{{ url_for('static', path='img/icons.svg') }}?v={{ version }}#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro status(st) -%}
+<span class="badge tone-{{ st.tone }}">{{ icon(st.icon, "spin" if st.key in ("running", "cancelling") else "") }}<span>{{ st.label }}</span></span>
+{%- endmacro %}
+
+{% macro notice(tone, text, title="", details="") -%}
+<div class="notice tone-{{ tone }}" role="{{ 'alert' if tone == 'danger' else 'status' }}">
+  {{ icon({"danger": "circle-x", "warning": "triangle-alert", "success": "circle-check"}.get(tone, "info")) }}
+  <div>
+    {% if title %}<strong>{{ title }}</strong>{% endif %}
+    <div>{{ text }}</div>
+    {% if details %}<details class="tech"><summary>Подробности</summary><pre>{{ details }}</pre></details>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro page_header(title, status_obj=None, subtitle="") -%}
+<div class="page-header">
+  <div class="page-title">
+    <h1>{{ title }}</h1>
+    {% if status_obj %}{{ status(status_obj) }}{% endif %}
+    {% if subtitle %}<p class="subtitle">{{ subtitle }}</p>{% endif %}
+  </div>
+  <div class="actions">{{ caller() if caller else "" }}</div>
+</div>
+{%- endmacro %}
+
+{#- Кнопка действия формой POST: ссылки ничего не меняют. Недоступная — с причиной. -#}
+{% macro action(url, label, icon_name="", kind="secondary", disabled_reason="", confirm_url="") -%}
+{% if disabled_reason %}
+<span class="disabled-wrap" title="{{ disabled_reason }}">
+  <button type="button" class="btn {{ kind }}" aria-disabled="true" aria-describedby="why-{{ url | replace('/', '-') }}">{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}</button>
+  <span class="sr-only" id="why-{{ url | replace('/', '-') }}">{{ disabled_reason }}</span>
+</span>
+{% elif confirm_url %}
+<a class="btn {{ kind }}" href="{{ confirm_url }}" hx-get="{{ confirm_url }}" hx-target="#dialog-body" hx-swap="innerHTML" data-dialog>{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}</a>
+{% else %}
+<form method="post" action="{{ url }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit" class="btn {{ kind }}">{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}</button>
+</form>
+{% endif %}
+{%- endmacro %}
+
+{% macro empty(title, text, href="", label="") -%}
+<div class="empty">
+  <h2 class="h3">{{ title }}</h2>
+  <p>{{ text }}</p>
+  {% if href %}<a class="btn" href="{{ href }}">{{ icon("plus") }}{{ label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro no_results(reset_url) -%}
+<div class="empty">
+  <h2 class="h3">Ничего не найдено</h2>
+  <p>Измените условия отбора или сбросьте их.</p>
+  <a class="btn secondary" href="{{ reset_url }}">Сбросить фильтры</a>
+</div>
+{%- endmacro %}
+
+{#- Заголовок колонки с сортировкой: ссылка меняет параметр sort в адресе. -#}
+{% macro th_sort(label, key, page_obj, numeric=False) -%}
+{% set active = page_obj.sort.lstrip("-") == key %}
+{% set desc = page_obj.sort.startswith("-") %}
+<th scope="col" class="{{ 'num' if numeric }}" aria-sort="{{ ('descending' if desc else 'ascending') if active else 'none' }}">
+  <a class="sort" href="{{ page_obj.url(sort=('-' ~ key) if active and not desc else key, page=1) }}">{{ label }}<span class="sort-mark" aria-hidden="true">{{ ('↓' if desc else '↑') if active else '' }}</span></a>
+</th>
+{%- endmacro %}
+
+{% macro pagination(p) -%}
+{% if p.total > p.sizes[0] %}
+<nav class="pagination" aria-label="Страницы">
+  <span class="range">{{ p.first }}–{{ p.last }} из {{ p.total | number }}</span>
+  <ul>
+    <li>{% if p.page > 1 %}<a class="pg-arrow" href="{{ p.url(page=p.page - 1) }}" aria-label="Предыдущая страница">{{ icon("chevron-left") }}</a>{% else %}<span class="pg-arrow" aria-disabled="true">{{ icon("chevron-left") }}</span>{% endif %}</li>
+    {% for n in p.window() %}
+    <li>{% if n is none %}<span class="pg-gap">…</span>{% elif n == p.page %}<span class="pg-num current" aria-current="page">{{ n }}</span>{% else %}<a class="pg-num" href="{{ p.url(page=n) }}">{{ n }}</a>{% endif %}</li>
+    {% endfor %}
+    <li>{% if p.page < p.pages %}<a class="pg-arrow" href="{{ p.url(page=p.page + 1) }}" aria-label="Следующая страница">{{ icon("chevron-right") }}</a>{% else %}<span class="pg-arrow" aria-disabled="true">{{ icon("chevron-right") }}</span>{% endif %}</li>
+  </ul>
+  <form method="get" class="page-size">
+    {% for k, v in p.params.items() if k not in ("size", "page") and v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <label for="page-size">Строк на странице</label>
+    <select id="page-size" name="size" data-autosubmit>
+      {% for n in p.sizes %}<option value="{{ n }}"{% if n == p.size %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn secondary small" type="submit">Показать</button></noscript>
+  </form>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro tabs(items, current) -%}
+<nav class="tabs" aria-label="Связанные данные">
+  {% for key, href, label in items %}
+  <a href="{{ href }}"{% if key == current %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{#- Поля формы по описанию из forms.py. -#}
+{% macro field(f, form) -%}
+{% set fid = "f-" ~ f.name %}
+{% set required = f.required or f.shown_required %}
+{% set err = form.errors.get(f.name) %}
+{% set lock = form.locked.get(f.name) %}
+{% set described = [] %}
+{% if f.help %}{% set _ = described.append(fid ~ "-help") %}{% endif %}
+{% if lock %}{% set _ = described.append(fid ~ "-lock") %}{% endif %}
+{% if err %}{% set _ = described.append(fid ~ "-error") %}{% endif %}
+<div class="field{{ ' has-error' if err }}{{ ' short' if f.width == 'short' }}"{% if f.show_if %} data-show-if="{{ f.show_if[0] }}" data-show-values="{{ f.show_if[1] | join(' ') }}"{% endif %}>
+  {% if f.kind == "checkbox" %}
+  <label class="check" for="{{ fid }}">
+    <input type="checkbox" id="{{ fid }}" name="{{ f.name }}" value="true"{% if form.checked(f.name) %} checked{% endif %}{% if lock %} disabled{% endif %}{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}>
+    <span>{{ f.label }}</span>
+  </label>
+  {% elif f.kind == "radio" %}
+  <fieldset class="radios"{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}>
+    <legend>{{ f.label }}{% if not required %} <span class="optional">необязательно</span>{% endif %}</legend>
+    {% for value, label in f.choices() %}
+    <label class="check"><input type="radio" id="{{ fid if loop.first else fid ~ '-' ~ loop.index }}" name="{{ f.name }}" value="{{ value }}"{% if form.value(f.name) == value %} checked{% endif %}{% if lock %} disabled{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% else %}
+  <label for="{{ fid }}">{{ f.label }}{% if not required and f.kind != "password" %} <span class="optional">необязательно</span>{% endif %}</label>
+  {% if f.kind == "select" %}
+  <select id="{{ fid }}" name="{{ f.name }}"{% if lock %} disabled{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}>
+    {% if not required %}<option value="">— не выбрано —</option>{% elif not form.value(f.name) %}<option value="" disabled selected>Выберите…</option>{% endif %}
+    {% for value, label in f.choices() %}<option value="{{ value }}"{% if form.value(f.name) == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% elif f.kind == "textarea" %}
+  <textarea id="{{ fid }}" name="{{ f.name }}" rows="3"{% if lock %} disabled{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}>{{ form.value(f.name) }}</textarea>
+  {% elif f.kind == "password" %}
+  {% set is_set = form.secrets_set.get(f.name) %}
+  <div class="secret-state">{{ icon("key-round") }}<span>{{ "задан" if is_set else "не задан" }}</span></div>
+  <input type="password" id="{{ fid }}" name="{{ f.name }}" value="" autocomplete="new-password"{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}>
+  {% if is_set %}
+  <label class="check small"><input type="checkbox" name="{{ f.name }}__clear" value="1"><span>Удалить сохранённое значение</span></label>
+  {% endif %}
+  {% else %}
+  <input type="{{ 'number' if f.kind == 'number' else 'text' }}" id="{{ fid }}" name="{{ f.name }}" value="{{ form.value(f.name) }}"{% if f.mono %} class="mono"{% endif %}{% if f.datalist %} list="{{ f.datalist }}"{% endif %} autocomplete="{{ f.autocomplete }}"{% if f.kind == 'number' %} inputmode="numeric"{% endif %}{% if f.mask == 'version' %} data-mask="version" inputmode="decimal" pattern="\d+\.\d+\.\d+\.\d+" placeholder="8.3.27.1936" maxlength="32"{% endif %}{% if lock %} disabled{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}>
+  {% endif %}
+  {% endif %}
+  {% if f.help %}<p class="help" id="{{ fid }}-help">{{ f.help }}{% if f.kind == "password" %} Пустое поле не меняет сохранённое значение.{% endif %}</p>{% elif f.kind == "password" %}<p class="help" id="{{ fid }}-help">Пустое поле не меняет сохранённое значение.</p>{% endif %}
+  {% if lock %}<p class="help locked" id="{{ fid }}-lock">{{ icon("ban") }}{{ lock }}</p>{% endif %}
+  {% if err %}<p class="field-error" id="{{ fid }}-error">{{ err }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro form_errors(form) -%}
+{% if form.has_errors() %}
+<div class="error-summary" role="alert" tabindex="-1" id="error-summary">
+  <h2 class="h3">{{ icon("circle-x") }}Исправьте ошибки</h2>
+  <ul>
+    {% for text in form.summary %}<li>{{ text }}</li>{% endfor %}
+    {% for fid, label, text in form.error_links() %}<li><a href="#{{ fid }}">{{ label }}: {{ text }}</a></li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro form_body(form) -%}
+{{ form_errors(form) }}
+{% for section in form.sections %}
+<fieldset class="form-section">
+  <legend class="h3">{{ section.title }}</legend>
+  {% if section.help %}<p class="help">{{ section.help }}</p>{% endif %}
+  {% for f in section.fields %}{{ field(f, form) }}{% endfor %}
+</fieldset>
+{% endfor %}
+{%- endmacro %}
+
+{#- Сведения объекта: пары «подпись — значение». -#}
+{% macro facts(rows) -%}
+<dl class="facts">
+  {% for label, value in rows %}
+  <div><dt>{{ label }}</dt><dd>{{ value if value not in (none, "") else "—" }}</dd></div>
+  {% endfor %}
+</dl>
+{%- endmacro %}
+
+{#- Результаты проверки подключения: пункт, итог, подробности. -#}
+{% macro check_results(items) -%}
+{% set failed = items | rejectattr("ok") | list %}
+<section class="card check-results" aria-labelledby="h-checks" role="status">
+  <h2 id="h-checks">{{ "Проверка не пройдена" if failed else "Проверка пройдена" }}</h2>
+  <ul>
+    {% for i in items %}
+    <li class="tone-{{ 'success' if i.ok else 'danger' }}">{{ icon("circle-check" if i.ok else "circle-x") }}<div><strong>{{ i.name }}</strong><span>{{ i.detail }}</span></div></li>
+    {% endfor %}
+  </ul>
+</section>
+{%- endmacro %}

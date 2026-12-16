@@ -1,0 +1,10 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title"><h1>Настройки</h1></div>
+  <div class="actions">{% block actions %}{% endblock %}</div>
+</div>
+{{ ui.tabs(tabs, tab) }}
+{% block settings %}{% endblock %}
+{% endblock %}

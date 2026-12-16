@@ -1,0 +1,30 @@
+<!-- Служба Windows git1c worker через WinSW (https://github.com/winsw/winsw).
+     Скопируйте WinSW-x64.exe рядом с этим файлом под именем git1c-worker.exe, затем:
+       git1c-worker.exe install
+       git1c-worker.exe start
+     Пути ниже — пример установки в C:\git1c. -->
+<service>
+  <id>git1c-worker</id>
+  <name>git1c worker</name>
+  <description>git1c: перенос хранилищ 1С в Git</description>
+  <executable>C:\git1c\venv\Scripts\git1c.exe</executable>
+  <arguments>worker</arguments>
+  <workingdirectory>C:\git1c\data</workingdirectory>
+  <env name="GIT1C_DATABASE_URL" value="sqlite:///C:/git1c/data/git1c.db"/>
+  <env name="GIT1C_SECRET_KEY_FILE" value="C:\git1c\secrets\secret_key"/>
+  <env name="GIT1C_ENCRYPTION_KEY_FILE" value="C:\git1c\secrets\encryption_key"/>
+  <env name="GIT1C_DATA_DIR" value="C:\git1c\data"/>
+  <env name="GIT1C_LOG_FILE" value="C:\git1c\logs\git1c-worker.log"/>
+  <env name="GIT1C_LOG_FORMAT" value="text"/>
+  <env name="GIT1C_WORKER_ID" value="%COMPUTERNAME%"/>
+  <env name="GIT1C_WORKER_CONCURRENCY" value="1"/>
+  <env name="GIT1C_PLATFORMS_DIR" value="C:\Program Files\1cv8"/>
+  <env name="GIT1C_TOOL1CD" value="C:\git1c\tools\ctool1cd.exe"/>
+  <!-- Перед первым запуском: C:\git1c\venv\Scripts\git1c.exe migrate (с теми же переменными). -->
+  <onfailure action="restart" delay="10 sec"/>
+  <stoptimeout>120 sec</stoptimeout>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

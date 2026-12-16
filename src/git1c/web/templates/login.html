@@ -1,0 +1,20 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Вход</h1>
+{% if error %}{{ ui.notice("danger", error) }}{% endif %}
+<form method="post" action="/login" class="form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="next" value="{{ next or '/' }}">
+  <div class="field">
+    <label for="username">Имя пользователя</label>
+    <input type="text" id="username" name="username" value="{{ username or '' }}" required autocomplete="username" autocapitalize="none"{% if error %} aria-invalid="true" aria-describedby="login-error"{% endif %}>
+  </div>
+  <div class="field">
+    <label for="password">Пароль</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password"{% if error %} aria-invalid="true"{% endif %}>
+  </div>
+  <div class="form-actions"><button class="btn" type="submit">Войти</button></div>
+</form>
+{% endblock %}

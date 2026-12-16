@@ -1,0 +1,32 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block content %}
+{% call ui.page_header("Проекты 1С") %}
+  {% if bases %}<a class="btn" href="/bases/new">{{ ui.icon("plus") }}Создать проект 1С</a>{% endif %}
+{% endcall %}
+{% if not bases %}
+  {% if has_gitlab %}
+  {{ ui.empty("Проектов 1С пока нет", "Проект 1С — группа GitLab с репозиториями основной конфигурации и расширений. Создайте первый проект, затем добавьте в него хранилища конфигураций.", "/bases/new", "Создать проект 1С") }}
+  {% else %}
+  {{ ui.empty("Проектов 1С пока нет", "Сначала добавьте подключение GitLab: в нём создаются группа и репозитории проекта.", "/settings/gitlab/new", "Добавить подключение GitLab") }}
+  {% endif %}
+{% else %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Проекты 1С">
+<table class="responsive">
+  <caption class="sr-only">Проекты 1С</caption>
+  <thead><tr><th scope="col">Название</th><th scope="col">Группа GitLab</th><th scope="col" class="num">Хранилищ конфигураций</th><th scope="col">Ветки поставщиков</th><th scope="col">Снимки</th></tr></thead>
+  <tbody>
+    {% for b in bases %}
+    <tr>
+      <td data-label="Название"><a class="row-link" href="/bases/{{ b.id }}">{{ b.name }}</a></td>
+      <td data-label="Группа GitLab"><span class="mono">{{ b.group_path }}</span>{% if conns.get(b.gitlab_connection_id) %}<span class="sub">{{ conns[b.gitlab_connection_id].name }}</span>{% endif %}</td>
+      <td data-label="Хранилищ конфигураций" class="num">{{ counts.get(b.id, 0) | number }}</td>
+      <td data-label="Ветки поставщиков">{{ "да" if b.vendor_branches else "нет" }}</td>
+      <td data-label="Снимки">{{ "да" if b.snapshots else "нет" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

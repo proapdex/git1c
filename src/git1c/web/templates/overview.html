@@ -1,0 +1,91 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_tables.html" as tables with context %}
+{% block content %}
+{% call ui.page_header("Обзор") %}
+  <a class="btn" href="/bases">{{ ui.icon("database") }}Проекты 1С</a>
+{% endcall %}
+<div id="live" hx-get="/" hx-trigger="every 15s" hx-select="#live" hx-target="#live" hx-swap="outerHTML" data-live>
+  {% if not has_gitlab %}
+  {{ ui.notice("info", "Добавьте подключение GitLab, затем проект 1С и его хранилища конфигураций.", title="Начало работы") }}
+  {% elif not has_bases %}
+  {{ ui.notice("info", "Создайте проект 1С: в его группу GitLab публикуются хранилища конфигураций.", title="Начало работы") }}
+  {% endif %}
+  {% if no_worker %}
+  {{ ui.notice("warning", "Задания не выполняются: запустите worker (git1c worker).", title="Нет работающего worker") }}
+  {% endif %}
+  {% if other_versions %}
+  {{ ui.notice("warning", "Версия worker — " ~ other_versions | join(", ") ~ ", сервиса — " ~ version ~ ". Обновите worker: api и worker должны быть одной версии (в Compose — один тег образов, GIT1C_TAG). Старый worker не запускается со схемой базы новой версии.", title="Worker другой версии") }}
+  {% endif %}
+  <div class="stats">
+    <a class="stat" href="/repositories">
+      <span class="label">{{ ui.icon("archive") }}Хранилища конфигураций</span>
+      <span class="value">{{ repos_active | number }}<span class="muted"> / {{ repos_total | number }}</span></span>
+      <span class="muted">активных из всех</span>
+    </a>
+    <a class="stat" href="/jobs?state=running">
+      <span class="label">{{ ui.icon("loader-circle") }}Выполняется</span>
+      <span class="value">{{ jobs.get("running", 0) | number }}</span>
+      <span class="muted">заданий</span>
+    </a>
+    <a class="stat" href="/jobs?state=queued">
+      <span class="label">{{ ui.icon("clock") }}В очереди</span>
+      <span class="value">{{ jobs.get("queued", 0) | number }}</span>
+      <span class="muted">заданий</span>
+    </a>
+    <a class="stat{{ ' tone-danger' if errors }}" href="/repositories?status=error">
+      <span class="label">{{ ui.icon("circle-x") }}С ошибкой</span>
+      <span class="value">{{ errors | number }}</span>
+      <span class="muted">хранилищ</span>
+    </a>
+  </div>
+
+  {% for f in rejected %}
+  {{ ui.notice("warning", f.error, title="Файл " ~ f.dir ~ "/" ~ f.file ~ " не перенесён") }}
+  {% endfor %}
+
+  <h2>Требуют внимания</h2>
+  {% if attention %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Хранилища конфигураций с ошибками и повторами">
+  <table class="responsive">
+    <caption class="sr-only">Хранилища конфигураций с ошибками и повторами</caption>
+    <thead><tr><th scope="col">Хранилище конфигурации</th><th scope="col">Состояние</th><th scope="col">Ошибка</th><th scope="col">Задание</th></tr></thead>
+    <tbody>
+      {% for r in attention %}
+      <tr>
+        <td data-label="Хранилище конфигурации"><a class="row-link" href="/repositories/{{ r.repo.id }}">{{ r.repo.name }}</a></td>
+        <td data-label="Состояние">{{ ui.status(r.status) }}</td>
+        {{ tables.error_cell(r.job) }}
+        <td data-label="Задание">{% if r.job %}<a href="/jobs/{{ r.job.id }}">№{{ r.job.id }}</a>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Ошибок нет: все хранилища конфигураций переносятся штатно.</p>
+  {% endif %}
+
+  <h2>Worker</h2>
+  {% if workers %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Исполнители">
+  <table class="responsive">
+    <caption class="sr-only">Исполнители</caption>
+    <thead><tr><th scope="col">Исполнитель</th><th scope="col">Состояние</th><th scope="col">Версия</th><th scope="col">Последний сигнал</th></tr></thead>
+    <tbody>
+      {% for w in workers %}
+      <tr>
+        <td data-label="Исполнитель">{{ w.w.hostname }} <span class="sub mono">{{ w.w.id }}</span></td>
+        <td data-label="Состояние">{{ ui.status(w.status) }}</td>
+        <td data-label="Версия" class="mono">{{ w.w.version }}{% if w.w.version != version %} {{ ui.icon("triangle-alert") }}<span class="sr-only">другая версия</span>{% endif %}</td>
+        <td data-label="Последний сигнал">{{ w.w.heartbeat_at | local_time(relative=True) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Worker ещё не запускался.</p>
+  {% endif %}
+</div>
+{% endblock %}

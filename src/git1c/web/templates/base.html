@@ -1,0 +1,98 @@
+{%- import "_ui.html" as ui with context -%}
+<!doctype html>
+<html lang="ru" data-tz="{{ ui_tz }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title_parts | join(" — ") }}{% endblock %}</title>
+  <script>
+    // Тема и вид меню — до отрисовки, чтобы страница не мигала.
+    try {
+      var t = localStorage.getItem("git1c-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      if (localStorage.getItem("git1c-sidebar") === "collapsed") document.documentElement.setAttribute("data-sidebar", "collapsed");
+    } catch (e) {}
+  </script>
+  <link rel="icon" href="{{ url_for('static', path='img/favicon.svg') }}?v={{ version }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', path='fonts/montserrat-cyrillic-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/fonts.css') }}?v={{ version }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css') }}?v={{ version }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ version }}">
+  <script src="{{ url_for('static', path='vendor/htmx-2.0.4.min.js') }}?v={{ version }}" defer></script>
+  <script src="{{ url_for('static', path='js/app.js') }}?v={{ version }}" defer></script>
+</head>
+<body{% if user %} class="has-sidebar"{% endif %}>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  {% if user %}
+  <aside class="sidebar" id="sidebar" aria-label="Разделы">
+    <a class="brand" href="/" aria-label="git1c — обзор">
+      {{ ui.icon("git-branch", "brand-mark") }}<span class="brand-name">git1c</span>
+    </a>
+    <nav>
+      <ul>
+        {% for key, href, label, icon_name in nav %}
+        <li>
+          <a href="{{ href }}"{% if key == section %} aria-current="page"{% endif %} title="{{ label }}">
+            {{ ui.icon(icon_name) }}<span class="label">{{ label }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <button type="button" class="sidebar-collapse" id="sidebar-collapse" aria-controls="sidebar" aria-expanded="true">
+      {{ ui.icon("panel-left-close", "when-expanded") }}{{ ui.icon("panel-left-open", "when-collapsed") }}<span class="label">Свернуть меню</span>
+    </button>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  {% endif %}
+  <div class="page">
+    <header class="topbar">
+      {% if user %}
+      <button type="button" class="btn icon ghost menu-toggle" id="menu-toggle" aria-controls="sidebar" aria-expanded="false">
+        {{ ui.icon("menu") }}<span class="sr-only">Меню</span>
+      </button>
+      {% else %}
+      <a class="brand" href="/">{{ ui.icon("git-branch", "brand-mark") }}<span class="brand-name">git1c</span></a>
+      {% endif %}
+      <div class="topbar-spacer"></div>
+      <button type="button" class="btn ghost small theme-toggle" id="theme-toggle" aria-live="polite">
+        {{ ui.icon("monitor", "theme-system") }}{{ ui.icon("sun", "theme-light") }}{{ ui.icon("moon", "theme-dark") }}<span class="theme-label">Тема: системная</span>
+      </button>
+      {% if user %}
+      <span class="user">{{ ui.icon("user") }}<span class="user-name">{{ user.username }}</span></span>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn ghost small" type="submit">{{ ui.icon("log-out") }}<span class="hide-narrow">Выйти</span><span class="sr-only show-narrow">Выйти</span></button>
+      </form>
+      {% endif %}
+    </header>
+    <main id="main" tabindex="-1" class="{% block main_class %}{% endblock %}">
+      {% if breadcrumbs %}
+      <nav class="breadcrumbs" aria-label="Путь">
+        <ol>
+          {% for href, label in breadcrumbs %}
+          <li>{% if href %}<a href="{{ href }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}</li>
+          {% endfor %}
+        </ol>
+      </nav>
+      {% endif %}
+      {% for kind, text in flashes if kind == "error" %}
+      {{ ui.notice("danger", text, title="Действие не выполнено") }}
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      <span>git1c {{ version }}</span>
+      {% if user %}<a href="/api/docs">API</a>{% endif %}
+    </footer>
+  </div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite">
+    {% for kind, text in flashes if kind != "error" %}
+    <div class="toast {{ kind }}" data-autohide>{{ ui.icon("circle-check" if kind == "success" else "info") }}<span>{{ text }}</span></div>
+    {% endfor %}
+  </div>
+  <dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
+    <div id="dialog-body"></div>
+  </dialog>
+</body>
+</html>

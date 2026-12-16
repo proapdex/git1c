@@ -1,0 +1,25 @@
+# Внешний PostgreSQL вместо встроенного: TLS с проверкой сертификата и имени сервера.
+#   docker compose -f compose.yaml -f compose.external-db.yaml up -d
+# Нужны: GIT1C_EXTERNAL_DATABASE_URL в .env (без пароля), secrets/db_password, secrets/db_ca.pem.
+
+x-external: &external
+  GIT1C_DATABASE_URL: ${GIT1C_EXTERNAL_DATABASE_URL:?укажите GIT1C_EXTERNAL_DATABASE_URL в .env}
+  GIT1C_DATABASE_SSLMODE: verify-full
+  GIT1C_DATABASE_SSLROOTCERT: /run/secrets/db_ca
+
+services:
+  db:
+    profiles: ["bundled-db"]  # встроенная база не запускается
+  migrate:
+    environment: *external
+    secrets: [db_password, secret_key, encryption_key, db_ca]
+  api:
+    environment: *external
+    secrets: [db_password, secret_key, encryption_key, db_ca]
+  worker:
+    environment: *external
+    secrets: [db_password, secret_key, encryption_key, db_ca]
+
+secrets:
+  db_ca:
+    file: ./secrets/db_ca.pem

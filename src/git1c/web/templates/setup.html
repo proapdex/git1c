@@ -1,0 +1,23 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+{% set errors = errors or {} %}
+<h1>Первый запуск</h1>
+{{ ui.notice("info", "Пользователей ещё нет. Создайте первого пользователя: все пользователи равноправны.") }}
+<form method="post" action="/setup" class="form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for name, label, kind, help, ac in [
+      ("username", "Имя пользователя", "text", "До 64 символов.", "username"),
+      ("password", "Пароль", "password", "Не короче 8 символов.", "new-password"),
+      ("password2", "Пароль ещё раз", "password", "", "new-password")] %}
+  <div class="field{{ ' has-error' if errors.get(name) }}">
+    <label for="f-{{ name }}">{{ label }}</label>
+    <input type="{{ kind }}" id="f-{{ name }}" name="{{ name }}" value="{{ (username or '') if name == 'username' else '' }}" required autocomplete="{{ ac }}"{% if errors.get(name) %} aria-invalid="true"{% endif %} aria-describedby="f-{{ name }}-help{% if errors.get(name) %} f-{{ name }}-error{% endif %}">
+    {% if help %}<p class="help" id="f-{{ name }}-help">{{ help }}</p>{% endif %}
+    {% if errors.get(name) %}<p class="field-error" id="f-{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="form-actions"><button class="btn" type="submit">Создать и войти</button></div>
+</form>
+{% endblock %}

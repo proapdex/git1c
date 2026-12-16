@@ -1,0 +1,27 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}<a class="btn" href="/settings/platforms/new">{{ ui.icon("plus") }}Добавить версию</a>{% endblock %}
+{% block settings %}
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Платформы">
+<table class="responsive">
+  <caption class="sr-only">Версии платформы</caption>
+  <thead><tr><th scope="col">Версия</th><th scope="col">В каталоге платформ</th><th scope="col" class="num">Хранилищ</th><th scope="col" class="num">Конфигураций из файлов</th></tr></thead>
+  <tbody>
+    {% for p in rows %}
+    {% set use = usage.get(p.id, (0, 0)) %}
+    <tr>
+      <td data-label="Версия" class="mono"><a class="row-link" href="/settings/platforms/{{ p.id }}">{{ p.version }}</a></td>
+      <td data-label="В каталоге платформ">{% if installed.get(p.id) is none %}<span class="muted">каталог не задан</span>{% elif installed.get(p.id) %}есть{% else %}{{ ui.status({"key": "warn", "label": "нет", "tone": "warning", "icon": "triangle-alert"}) }}{% endif %}</td>
+      <td data-label="Хранилищ" class="num">{{ use[0] | number }}</td>
+      <td data-label="Конфигураций из файлов" class="num">{{ use[1] | number }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">Версии из каталога платформ (GIT1C_PLATFORMS_DIR) добавляются сами. «Нет» — каталога версии не видно этому процессу; worker проверяет свой каталог командой git1c doctor.</p>
+{% else %}
+{{ ui.empty("Версий платформы пока нет", "Версия нужна хранилищам и конфигурациям из файлов. Версии из каталога платформ добавляются сами.", "/settings/platforms/new", "Добавить версию") }}
+{% endif %}
+{% endblock %}

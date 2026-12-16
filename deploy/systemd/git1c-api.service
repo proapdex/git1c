@@ -1,0 +1,23 @@
+[Unit]
+Description=git1c api (веб-интерфейс, REST API и метрики)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=git1c
+Group=git1c
+EnvironmentFile=/etc/git1c/git1c.env
+ExecStartPre=/opt/git1c/venv/bin/git1c migrate
+ExecStart=/opt/git1c/venv/bin/git1c api
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=120
+WorkingDirectory=/var/lib/git1c
+StateDirectory=git1c
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

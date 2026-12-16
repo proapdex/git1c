@@ -1,0 +1,60 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_tables.html" as tables with context %}
+{% block content %}
+{% call ui.page_header("Задание №" ~ job.id, status_obj, subtitle=JOB_KINDS.get(job.kind, job.kind)) %}
+  {% if can_cancel %}
+  {{ ui.action("/jobs/" ~ job.id ~ "/cancel", "Отменить задание", "x", "danger-outline", confirm_url="/jobs/" ~ job.id ~ "/cancel") }}
+  {% endif %}
+{% endcall %}
+<div id="live"{% if live %} hx-get="/jobs/{{ job.id }}" hx-trigger="every 5s" hx-select="#live" hx-target="#live" hx-swap="outerHTML" data-live{% endif %}>
+  {% set fail = failure(job) %}
+  {% if fail and job.state != "done" %}
+  {{ ui.notice("danger" if job.state == "failed" else "warning", fail.hint,
+       title=fail.title ~ (": повтор не поможет" if job.state == "failed" and not fail.retryable else ""), details=job.last_error) }}
+  {% endif %}
+  {% if live %}<p class="live-note">{{ ui.icon("refresh-cw") }}Страница обновляется сама.</p>{% endif %}
+  {% if result and result.get("checks") %}{{ ui.check_results(result["checks"]) }}{% elif job.kind == "check" and live %}<p class="live-note">{{ ui.icon("loader-circle", "spin") }}Проверка выполняется в worker…</p>{% endif %}
+  <section class="card" aria-labelledby="h-job">
+    <h2 id="h-job">Сведения</h2>
+    {{ ui.facts([
+      ("Объект", repo.name if repo else (base.name if base else "—")),
+      ("Поставлено", job.created_at | local_time(seconds=True)),
+      ("Не раньше", job.not_before | local_time(seconds=True)),
+      ("Начато", started_at | local_time(seconds=True)),
+      ("Завершено", job.finished_at | local_time(seconds=True)),
+      ("Длительность", (job.finished_at - started_at).total_seconds() | duration if job.finished_at and started_at else "—"),
+      ("Попытки", job.attempts ~ " из " ~ job.max_attempts),
+      ("Исполнитель", job.lease_owner),
+      ("Слот лицензии", job.license_slot),
+    ]) }}
+    {% if repo %}<p><a href="/repositories/{{ repo.id }}">Перейти к хранилищу конфигурации</a></p>{% elif base %}<p><a href="/bases/{{ base.id }}">Перейти к проекту 1С</a></p>{% endif %}
+  </section>
+  <h2>Попытки</h2>
+  {% if attempts %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Попытки выполнения">
+  <table class="responsive">
+    <caption class="sr-only">Попытки выполнения</caption>
+    <thead><tr><th scope="col" class="num">Попытка</th><th scope="col">Исполнитель</th><th scope="col">Начало</th><th scope="col">Длительность</th><th scope="col">Итог</th><th scope="col">Ошибка</th></tr></thead>
+    <tbody>
+      {% for a in attempts %}
+      <tr>
+        <td data-label="Попытка" class="num">{{ a.attempt }}</td>
+        <td data-label="Исполнитель" class="mono">{{ a.worker_id }}</td>
+        <td data-label="Начало">{{ a.started_at | local_time(seconds=True) }}</td>
+        <td data-label="Длительность">{% if a.finished_at %}{{ (a.finished_at - a.started_at).total_seconds() | duration }}{% else %}—{% endif %}</td>
+        <td data-label="Итог">{{ ui.status(attempt_status(a.outcome)) }}</td>
+        {{ tables.error_cell(None, a.error) }}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">Задание ещё не начиналось.</p>
+  {% endif %}
+  {% if payload %}
+  <details class="tech"><summary>Параметры задания</summary><pre>{{ payload | tojson(indent=2) }}</pre></details>
+  {% endif %}
+</div>
+{% endblock %}

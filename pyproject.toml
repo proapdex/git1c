@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "git1c"
+dynamic = ["version"]
+description = "Односторонний перенос истории хранилищ конфигураций 1С:Предприятия в Git"
+readme = "README.md"
+license-files = ["LICENSE"]
+classifiers = ["License :: Other/Proprietary License"]
+requires-python = ">=3.11"
+dependencies = [
+    "defusedxml>=0.7.1",
+    # сервис: api и worker
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.18",
+    "itsdangerous>=2.2",
+    "httpx>=0.27",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.9",
+    "argon2-cffi>=23.1",
+    "cryptography>=43",
+    "prometheus-client>=0.21",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+git1c = "git1c.cli:main"
+
+[tool.hatch.version]
+path = "src/git1c/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/git1c"]
+# миграции, шаблоны и статика входят в пакет
+artifacts = ["src/git1c/**/*.html", "src/git1c/**/*.css", "src/git1c/**/*.js", "src/git1c/**/*.mako", "src/git1c/**/*.ini", "src/git1c/**/*.yml", "src/git1c/**/*.svg", "src/git1c/**/*.woff2", "src/git1c/**/*.txt", "src/git1c/**/*.md"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = [
+    "S603",  # запуск внешних программ — основная функция; shell не используется
+    "RUF001", "RUF002", "RUF003",  # кириллица в строках и комментариях
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "S108", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: испытания с реальной платформой 1С и tool1cd (нужны переменные окружения GIT1C_IT_*)",
+]
+filterwarnings = ["error::DeprecationWarning:git1c.*"]

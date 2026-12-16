@@ -1,0 +1,56 @@
+# Шаблон CI проекта сборки базы git1c (ADR 0005).
+#
+# Подключается из проекта build группы базы:
+#
+#   include:
+#     - project: <проект шаблонов>
+#       ref: <версия>
+#       file: /build.yml
+#   variables:
+#     BUILD_CONFIG_PROJECT: <путь проекта основной конфигурации в группе>
+#
+# Сборка: проекты базы на ссылках снимка (или указанных) → файловая база через ibcmd →
+# проверка → cf и cfe в артефактах. Лицензия 1С не нужна.
+#
+# Переменные запуска («Run pipeline»):
+#   SNAPSHOT          тег снимка; пусто — последний снимок
+#   CONFIG_REF        ссылка проекта конфигурации вместо снимка (ветка, тег, коммит)
+#   EXT_<ПУТЬ>_REF    то же для расширения: путь проекта в верхнем регистре, «-», «.», «/» → «_»
+#   PLATFORM_VERSION  версия платформы; пусто — из снимка
+#
+# Групповые переменные (задаёт администратор):
+#   BUILD_IMAGE       образ worker git1c с платформами 1С, подключёнными раннером
+#   BUILD_RUNNER_TAG  тег группового раннера (по умолчанию git1c-build)
+
+workflow:
+  rules:
+    # Запуск только вручную: из интерфейса GitLab или через API.
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
+
+variables:
+  SNAPSHOT:
+    value: ""
+    description: "Тег снимка (snapshot/…); пусто — последний снимок"
+  CONFIG_REF:
+    value: ""
+    description: "Ссылка проекта конфигурации вместо снимка (ветка, тег, коммит)"
+  PLATFORM_VERSION:
+    value: ""
+    description: "Версия платформы 1С; пусто — из снимка"
+  BUILD_IMAGE: "git1c-worker:latest"
+  BUILD_RUNNER_TAG: "git1c-build"
+
+build:
+  image:
+    name: $BUILD_IMAGE
+    entrypoint: [""]
+  tags:
+    - $BUILD_RUNNER_TAG
+  script:
+    - git1c build-base --out "$CI_PROJECT_DIR/out"
+  artifacts:
+    name: "base-$CI_PIPELINE_ID"
+    paths:
+      - out/
+    expire_in: 1 week
+    when: always

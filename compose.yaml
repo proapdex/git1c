@@ -1,0 +1,111 @@
+# git1c со встроенным PostgreSQL (режим по умолчанию). Ниже — запуск из исходного кода; в архиве
+# релиза этот файл уже ссылается на готовые образы (docs/operations.md, «Установка на новой машине»).
+#   mkdir -p secrets && docker run --rm -u "$(id -u):$(id -g)" -v "$PWD/secrets:/secrets" git1c-api:local git1c gen-secrets --dir /secrets
+#   docker compose up -d --build
+# Внешний PostgreSQL: docker compose -f compose.yaml -f compose.external-db.yaml up -d
+#   (без сертификата от вашего CA — compose.external-db-require.yaml; см. README)
+
+name: git1c
+
+x-app: &app
+  image: ${GIT1C_IMAGE:-git1c-api}:${GIT1C_TAG:-local}
+  build:
+    context: .
+    target: api
+  restart: unless-stopped
+  # Минимальный init (PID 1): передаёт сигналы и завершает осиротевшие дочерние процессы
+  # git и платформы, чтобы они не оставались зомби.
+  init: true
+  environment:
+    GIT1C_DATABASE_URL: postgresql+psycopg://git1c@db:5432/git1c
+    GIT1C_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+    GIT1C_SECRET_KEY_FILE: /run/secrets/secret_key
+    GIT1C_ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+    GIT1C_METRICS_AUTH: ${GIT1C_METRICS_AUTH:-token}
+    GIT1C_COOKIE_SECURE: ${GIT1C_COOKIE_SECURE:-false}
+    # Каталог файлов cf и cfe (ADR 0006): общий том api (загрузка) и worker (перенос).
+    GIT1C_DROP_DIR: /drop
+    GIT1C_LOG_LEVEL: ${GIT1C_LOG_LEVEL:-INFO}
+  secrets: [db_password, secret_key, encryption_key]
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: git1c
+      POSTGRES_DB: git1c
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U git1c -d git1c"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Порт наружу не открыт: база доступна только сервисам git1c во внутренней сети.
+
+  migrate:
+    <<: *app
+    command: ["git1c", "migrate"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  api:
+    <<: *app
+    ports:
+      - "${GIT1C_API_BIND:-127.0.0.1}:${GIT1C_API_PORT:-8080}:8080"
+    volumes:
+      - drop:/drop
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    image: ${GIT1C_WORKER_IMAGE:-git1c-worker}:${GIT1C_TAG:-local}
+    build:
+      context: .
+      target: worker
+    environment:
+      GIT1C_DATABASE_URL: postgresql+psycopg://git1c@db:5432/git1c
+      GIT1C_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+      GIT1C_SECRET_KEY_FILE: /run/secrets/secret_key
+      GIT1C_ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+      GIT1C_LOG_LEVEL: ${GIT1C_LOG_LEVEL:-INFO}
+      GIT1C_WORKER_ID: ${GIT1C_WORKER_ID:-worker-1}
+      # Сколько хранилищ переносится одновременно (версии одного хранилища — всегда по очереди).
+      GIT1C_WORKER_CONCURRENCY: ${GIT1C_WORKER_CONCURRENCY:-1}
+      GIT1C_MIN_FREE_MB: ${GIT1C_MIN_FREE_MB:-2048}
+      GIT1C_DROP_DIR: /drop
+      # Временные файлы платформы (cf версий) — в томе данных, а не в слое контейнера.
+      TMPDIR: /data/tmp
+    volumes:
+      - data:/data
+      - drop:/drop
+      # Платформы 1С — только чтение (GIT1C_PLATFORMS_DIR=/opt/1cv8):
+      # - /opt/1cv8:/opt/1cv8:ro
+      # Копии каталогов хранилищ для источника tool1cd — только чтение, доступ на чтение uid 10001:
+      # - /srv/1c-depots:/depots:ro
+    stop_grace_period: 2m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  data:
+  # Каталог файлов cf и cfe. Для записи файлов с хоста замените на каталог хоста (доступ uid 10001).
+  drop:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  secret_key:
+    file: ./secrets/secret_key
+  encryption_key:
+    file: ./secrets/encryption_key

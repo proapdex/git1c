@@ -1,0 +1,52 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_tables.html" as tables with context %}
+{% block content %}
+{% call ui.page_header("Хранилища конфигураций") %}
+  {% if total %}<a class="btn" href="/repositories/new">{{ ui.icon("plus") }}Добавить хранилище конфигурации</a>{% endif %}
+{% endcall %}
+{% if not total %}
+{{ ui.empty("Хранилищ конфигураций пока нет", "Хранилище конфигурации или расширения переносится в отдельный репозиторий в группе проекта 1С.", "/repositories/new", "Добавить хранилище конфигурации") }}
+{% else %}
+<form method="get" class="filters" role="search" aria-label="Отбор хранилищ конфигураций">
+  <div class="field grow">
+    <label for="flt-q">Поиск</label>
+    <input type="search" id="flt-q" name="q" value="{{ filters.q }}" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="flt-base">Проект 1С</label>
+    <select id="flt-base" name="base" data-autosubmit>
+      <option value="">Все проекты 1С</option>
+      {% for id, name in bases %}<option value="{{ id }}"{% if filters.base == id %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="flt-status">Состояние</label>
+    <select id="flt-status" name="status" data-autosubmit>
+      <option value="">Все состояния</option>
+      {% for key, label in statuses %}<option value="{{ key }}"{% if filters.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="flt-source">Источник</label>
+    <select id="flt-source" name="source" data-autosubmit>
+      <option value="">Все источники</option>
+      {% for key, label in SOURCE_KINDS.items() %}<option value="{{ key }}"{% if filters.source == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if pager.params.get("sort") %}<input type="hidden" name="sort" value="{{ pager.sort }}">{% endif %}
+  <div class="applied">
+    <button class="btn secondary" type="submit">{{ ui.icon("search") }}Найти</button>
+    {% if filtered %}<a class="btn ghost" href="/repositories">{{ ui.icon("x") }}Сбросить фильтры</a>{% endif %}
+  </div>
+</form>
+<div id="live" hx-get="{{ request.url.path }}{{ pager.url() if pager.params else '' }}" hx-trigger="every 15s" hx-select="#live" hx-target="#live" hx-swap="outerHTML" data-live>
+  {% if rows %}
+  {{ tables.repo_table(rows, pager=pager) }}
+  {{ ui.pagination(pager) }}
+  {% else %}
+  {{ ui.no_results("/repositories") }}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

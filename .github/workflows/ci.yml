@@ -1,0 +1,62 @@
+# Проверки git1c: pull request и ветка main — линтер, тесты на SQLite и PostgreSQL,
+# аудит зависимостей, gitleaks; для pull request — DCO (Signed-off-by в каждом коммите).
+# Команды выполняются в контейнерах через ci/docker.sh, как во внутреннем CI: на раннере есть Docker.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.24.3
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ci/docker.sh python:3.13 sh ci/python.sh sh -c 'ruff format --check . && ruff check .'
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ci/test.sh
+        env:
+          PYTHON: ${{ matrix.python }}
+
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ci/docker.sh python:3.13 sh ci/python.sh sh -c 'pip install -q pip-audit && pip-audit --skip-editable'
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sh ci/docker.sh "$GITLEAKS_IMAGE" gitleaks git --redact --verbose .
+
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: sh ci/dco.sh "${{ github.event.pull_request.base.sha }}"

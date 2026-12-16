@@ -1,0 +1,60 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block settings %}
+{% set errors = errors or {} %}
+<p>Токены нужны для REST API (<code>Authorization: Bearer</code>) и для сбора метрик. Значение токена показывается один раз.</p>
+{% if new_token %}
+<div class="notice tone-success" role="status">
+  {{ ui.icon("circle-check") }}
+  <div>
+    <strong>Токен «{{ new_name }}» создан</strong>
+    <div>Скопируйте его сейчас: повторно его не увидеть.</div>
+    <p><code class="secret">{{ new_token }}</code></p>
+    <button type="button" class="btn secondary small" data-copy="{{ new_token }}">{{ ui.icon("copy") }}Скопировать</button>
+  </div>
+</div>
+{% endif %}
+<section class="card" aria-labelledby="h-new-token">
+  <h2 id="h-new-token">Новый токен</h2>
+  <form method="post" action="/settings/tokens" class="form" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field{{ ' has-error' if errors.name }}">
+      <label for="f-name">Название</label>
+      <input type="text" id="f-name" name="name" value="{{ name or '' }}" maxlength="100" autocomplete="off" aria-describedby="f-name-help{% if errors.name %} f-name-error{% endif %}"{% if errors.name %} aria-invalid="true"{% endif %}>
+      <p class="help" id="f-name-help">Для чего токен, например prometheus.</p>
+      {% if errors.name %}<p class="field-error" id="f-name-error">{{ errors.name }}</p>{% endif %}
+    </div>
+    <fieldset class="radios"{% if errors.scope %} aria-describedby="f-scope-error"{% endif %}>
+      <legend>Права</legend>
+      {% for key, label in scopes.items() %}
+      <label class="check"><input type="checkbox" name="scope" value="{{ key }}"{% if key in (chosen or []) %} checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+      {% if errors.scope %}<p class="field-error" id="f-scope-error">{{ errors.scope }}</p>{% endif %}
+    </fieldset>
+    <div class="form-actions"><button class="btn" type="submit">{{ ui.icon("key-round") }}Создать токен</button></div>
+  </form>
+</section>
+{% if tokens %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Токены">
+<table class="responsive">
+  <caption class="sr-only">Токены</caption>
+  <thead><tr><th scope="col">Название</th><th scope="col">Начало</th><th scope="col">Права</th><th scope="col">Создан</th><th scope="col">Использован</th><th scope="col"><span class="sr-only">Действия</span></th></tr></thead>
+  <tbody>
+    {% for t in tokens %}
+    <tr>
+      <td data-label="Название">{{ t.name }}</td>
+      <td data-label="Начало" class="mono">{{ t.prefix }}…</td>
+      <td data-label="Права">{{ t.scopes.split(",") | map("replace", "api", "REST API") | map("replace", "metrics", "метрики") | join(", ") }}</td>
+      <td data-label="Создан">{{ t.created_at | local_time }}</td>
+      <td data-label="Использован">{{ t.last_used_at | local_time(relative=True) }}</td>
+      <td data-label="Действия" class="actions-cell">
+        {% if t.revoked_at %}{{ ui.status({"key": "revoked", "label": "Отозван", "tone": "disabled", "icon": "ban"}) }}
+        {% else %}{{ ui.action("", "Отозвать", "", "danger-outline small", confirm_url="/settings/tokens/" ~ t.id ~ "/revoke") }}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

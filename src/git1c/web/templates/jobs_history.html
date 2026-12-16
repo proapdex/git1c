@@ -1,0 +1,28 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_tables.html" as tables with context %}
+{% block content %}
+{{ ui.page_header(heading) }}
+<form method="get" class="filters" aria-label="Отбор заданий">
+  {% for key in ("kind", "repository", "base") %}{% if request.query_params.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.query_params.get(key) }}">{% endif %}{% endfor %}
+  <div class="field">
+    <label for="flt-state">Состояние</label>
+    <select id="flt-state" name="state" data-autosubmit>
+      <option value="">Все состояния</option>
+      {% for key, label in states %}<option value="{{ key }}"{% if filters.state == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="applied">
+    <noscript><button class="btn secondary" type="submit">Показать</button></noscript>
+    <a class="btn ghost" href="/jobs">{{ ui.icon("arrow-left") }}К последним заданиям</a>
+  </div>
+</form>
+<div id="live"{% if live %} hx-get="/jobs/history{{ pager.url() if pager.params else '' }}" hx-trigger="every 10s" hx-select="#live" hx-target="#live" hx-swap="outerHTML" data-live{% endif %}>
+  {% if jobs %}
+  {{ tables.job_table(jobs, repos, bases, payloads, started=job_starts) }}
+  {{ ui.pagination(pager) }}
+  {% else %}
+  <div class="empty"><h2 class="h3">Заданий нет</h2><p>По этому отбору заданий нет.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{#- Таблицы, общие для нескольких страниц. -#}
+{% import "_ui.html" as ui with context %}
+
+{% macro repo_table(rows, show_base=True, pager=None) -%}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Хранилища конфигураций">
+<table class="responsive">
+  <caption class="sr-only">Хранилища конфигураций</caption>
+  <thead>
+    <tr>
+      {% if pager %}{{ ui.th_sort("Название", "name", pager) }}{% else %}<th scope="col">Название</th>{% endif %}
+      {% if show_base %}{% if pager %}{{ ui.th_sort("Проект 1С", "base", pager) }}{% else %}<th scope="col">Проект 1С</th>{% endif %}{% endif %}
+      <th scope="col">Вид</th>
+      <th scope="col">Источник</th>
+      {% if pager %}{{ ui.th_sort("Версий в GitLab", "versions", pager, numeric=True) }}{% else %}<th scope="col" class="num">Версий в GitLab</th>{% endif %}
+      {% if pager %}{{ ui.th_sort("Состояние", "status", pager) }}{% else %}<th scope="col">Состояние</th>{% endif %}
+      {% if pager %}{{ ui.th_sort("Последний перенос", "last", pager) }}{% else %}<th scope="col">Последний перенос</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    {% set repo = r.repo %}
+    <tr>
+      <td data-label="Название"><a class="row-link" href="/repositories/{{ repo.id }}">{{ repo.name }}</a><span class="sub mono">{{ repo.project_path }}</span></td>
+      {% if show_base %}<td data-label="Проект 1С"><a href="/bases/{{ repo.base_id }}">{{ repo.base.name }}</a></td>{% endif %}
+      <td data-label="Вид">{% if repo.extension_name %}Расширение <span class="sub">{{ repo.extension_name }}</span>{% else %}Конфигурация{% endif %}</td>
+      <td data-label="Источник">{{ SOURCE_KINDS.get(repo.source_kind, repo.source_kind) }}</td>
+      <td data-label="Версий в GitLab" class="num">{{ r.state.pushed | number }}{% if r.state.discovered and r.state.discovered != r.state.pushed %}<span class="sub">из {{ r.state.discovered | number }}</span>{% endif %}</td>
+      <td data-label="Состояние">{{ ui.status(r.status) }}{% set fail = failure(r.job) if r.status.key in ("error", "retry") else none %}{% if fail %}<span class="sub">{{ fail.title }}</span>{% endif %}</td>
+      <td data-label="Последний перенос">{{ r.done_at | local_time(relative=True) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{#- Ошибка задания: вид ошибки; полный текст — по клику в окне с копированием (app.js),
+    без скрипта — раскрытием в ячейке. -#}
+{% macro error_cell(job, text=None) -%}
+{% set fail = failure(job) if job else None %}
+{% set full = text if text is not none else (job.last_error if job else None) %}
+<td data-label="Ошибка" class="error-cell">
+  {%- if full -%}
+  <details class="error-text">
+    <summary title="Показать полный текст">{{ fail.title if fail else (full | first_line(100)) }}</summary>
+    <pre>{{ full }}</pre>
+  </details>
+  {%- elif fail %}{{ fail.title }}{% else %}—{% endif -%}
+</td>
+{%- endmacro %}
+
+{#- Последние задания: одно на объект и вид; по клику — история заданий объекта. -#}
+{% macro latest_jobs_table(items, started=None) -%}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Последние задания">
+<table class="responsive">
+  <caption class="sr-only">Последние задания по объектам</caption>
+  <thead>
+    <tr>
+      <th scope="col">Проект 1С</th>
+      <th scope="col">Хранилище конфигурации</th>
+      <th scope="col">Вид</th>
+      <th scope="col">Состояние</th>
+      <th scope="col">Начато</th>
+      <th scope="col">Длительность</th>
+      <th scope="col" class="num">Заданий</th>
+      <th scope="col">Ошибка</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for it in items %}
+    {% set j = it.job %}
+    <tr>
+      <td data-label="Проект 1С">{% if it.base %}<a href="/bases/{{ it.base.id }}">{{ it.base.name }}</a>{% else %}—{% endif %}</td>
+      <td data-label="Хранилище конфигурации">{% if it.repo %}<a href="/repositories/{{ it.repo.id }}">{{ it.repo.name }}</a>{% elif it.base %}<span class="muted">весь проект</span>{% else %}<span class="muted">удалено</span>{% endif %}</td>
+      <td data-label="Вид"><a class="row-link" href="{{ it.history_url }}" title="История заданий">{{ JOB_KINDS.get(j.kind, j.kind) }}</a></td>
+      <td data-label="Состояние">{{ ui.status(job_status(j)) }}</td>
+      {% set start = started.get(j.id) if started else None %}
+      <td data-label="Начато">{{ (start or j.created_at) | local_time(relative=True) }}</td>
+      <td data-label="Длительность">{% if j.finished_at and start %}{{ (j.finished_at - start).total_seconds() | duration }}{% else %}—{% endif %}</td>
+      <td data-label="Заданий" class="num"><a href="{{ it.history_url }}">{{ it.count | number }}</a></td>
+      {{ error_cell(j) }}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro job_table(jobs, repos=None, bases=None, payloads=None, show_object=True, started=None) -%}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Задания">
+<table class="responsive">
+  <caption class="sr-only">Задания</caption>
+  <thead>
+    <tr>
+      <th scope="col">Задание</th>
+      <th scope="col">Вид</th>
+      {% if show_object %}<th scope="col">Проект 1С</th><th scope="col">Хранилище конфигурации</th>{% endif %}
+      <th scope="col">Состояние</th>
+      <th scope="col" class="num">Попытки</th>
+      <th scope="col">Поставлено</th>
+      <th scope="col">Начато</th>
+      <th scope="col">Длительность</th>
+      <th scope="col">Ошибка</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for j in jobs %}
+    <tr>
+      <td data-label="Задание"><a class="row-link" href="/jobs/{{ j.id }}">№{{ j.id }}</a></td>
+      <td data-label="Вид">{{ JOB_KINDS.get(j.kind, j.kind) }}</td>
+      {% if show_object %}
+      {% set repo = repos.get(j.repository_id) if repos and j.repository_id else None %}
+      {% set base_id = repo.base_id if repo else (payloads[j.id].get("base_id") if payloads else None) %}
+      {% set base = bases.get(base_id) if bases and base_id else None %}
+      <td data-label="Проект 1С">{% if base %}<a href="/bases/{{ base.id }}">{{ base.name }}</a>{% else %}—{% endif %}</td>
+      <td data-label="Хранилище конфигурации">{% if repo %}<a href="/repositories/{{ repo.id }}">{{ repo.name }}</a>{% elif base %}<span class="muted">весь проект</span>{% else %}—{% endif %}</td>
+      {% endif %}
+      <td data-label="Состояние">{{ ui.status(job_status(j)) }}</td>
+      <td data-label="Попытки" class="num">{{ j.attempts }} из {{ j.max_attempts }}</td>
+      <td data-label="Поставлено">{{ j.created_at | local_time(relative=True) }}</td>
+      {% set start = started.get(j.id) if started else None %}
+      <td data-label="Начато">{{ start | local_time(relative=True) }}</td>
+      {# Длительность — выполнения, без ожидания в очереди. #}
+      <td data-label="Длительность">{% if j.finished_at and start %}{{ (j.finished_at - start).total_seconds() | duration }}{% else %}—{% endif %}</td>
+      {{ error_cell(j) }}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}

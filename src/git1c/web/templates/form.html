@@ -1,0 +1,29 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title"><h1>{{ heading }}</h1></div>
+  {% if delete_url or check_url %}<div class="actions">
+    {% if check_url %}{{ ui.action(check_url, "Проверить подключение", "refresh-cw") }}{% endif %}
+    {% if delete_url %}{{ ui.action("", "Удалить", "trash-2", "danger-outline", confirm_url=delete_url) }}{% endif %}
+  </div>{% endif %}
+</div>
+{% if checks %}{{ ui.check_results(checks) }}{% endif %}
+{% if prerequisite %}
+{{ ui.notice("warning", prerequisite[0]) }}
+<p><a class="btn" href="{{ prerequisite[1] }}">{{ ui.icon("plus") }}{{ prerequisite[2] }}</a></p>
+{% else %}
+<form method="post" action="{{ action }}" class="form" data-guard novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ ui.form_body(form) }}
+  {% if platform_versions is defined %}
+  <datalist id="platform-versions">{% for v in platform_versions %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+  <datalist id="timezones">{% for z in timezones %}<option value="{{ z }}"></option>{% endfor %}</datalist>
+  {% endif %}
+  <div class="form-actions">
+    <button type="submit" class="btn">{{ submit }}</button>
+    <a class="btn secondary" href="{{ cancel }}" data-cancel>Отмена</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

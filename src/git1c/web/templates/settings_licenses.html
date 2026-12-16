@@ -1,0 +1,26 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}{% if rows %}<a class="btn" href="/settings/licenses/new">{{ ui.icon("plus") }}Добавить источник</a>{% endif %}{% endblock %}
+{% block settings %}
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Источники лицензий">
+<table class="responsive">
+  <caption class="sr-only">Источники лицензий</caption>
+  <thead><tr><th scope="col">Название</th><th scope="col">Вид</th><th scope="col" class="num">Занято</th><th scope="col" class="num">Служебных баз</th><th scope="col">Описание</th></tr></thead>
+  <tbody>
+    {% for l in rows %}
+    <tr>
+      <td data-label="Название"><a class="row-link" href="/settings/licenses/{{ l.id }}">{{ l.name }}</a></td>
+      <td data-label="Вид">{{ LICENSE_KINDS.get(l.kind, l.kind) }}</td>
+      <td data-label="Занято" class="num">{{ busy.get(l.id, 0) }} из {{ l.max_concurrent }}</td>
+      <td data-label="Служебных баз" class="num">{{ used.get(l.id, 0) | number }}</td>
+      <td data-label="Описание" class="truncate" title="{{ l.description }}">{{ l.description | first_line(80) or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+{{ ui.empty("Источников пока нет", "Источник лицензий нужен служебным базам конфигуратора: он ограничивает число одновременных запусков.", "/settings/licenses/new", "Добавить источник") }}
+{% endif %}
+{% endblock %}

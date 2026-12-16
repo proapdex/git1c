@@ -1,0 +1,25 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}{% if rows %}<a class="btn" href="/settings/storages/new">{{ ui.icon("plus") }}Добавить хранилище</a>{% endif %}{% endblock %}
+{% block settings %}
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Хранилища">
+<table class="responsive">
+  <caption class="sr-only">Хранилища</caption>
+  <thead><tr><th scope="col">Название</th><th scope="col">Адреса</th><th scope="col">Платформа</th><th scope="col" class="num">Хранилищ конфигураций</th></tr></thead>
+  <tbody>
+    {% for st in rows %}
+    <tr>
+      <td data-label="Название"><a class="row-link" href="/settings/storages/{{ st.id }}">{{ st.name }}</a></td>
+      <td data-label="Адреса" class="mono">{% for kind, address in st.addresses() %}<div class="truncate" title="{{ address }}">{{ address }}</div>{% endfor %}</td>
+      <td data-label="Платформа" class="mono">{{ st.platform_version }}</td>
+      <td data-label="Хранилищ конфигураций" class="num">{{ used.get(st.id, 0) | number }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+{{ ui.empty("Хранилищ пока нет", "Хранилище — сервер или каталог хранилищ конфигураций с адресами TCP, HTTP(S) и каталогом файлов. В проекте 1С хранилище конфигурации задаётся хранилищем и именем в нём.", "/settings/storages/new", "Добавить хранилище") }}
+{% endif %}
+{% endblock %}

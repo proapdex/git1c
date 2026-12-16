@@ -1,0 +1,30 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% block content %}
+<div class="page-header"><div class="page-title"><h1>Загрузка cf или cfe</h1></div></div>
+{% if not drop_dir %}
+{{ ui.notice("warning", "Каталог файлов не настроен: задайте GIT1C_DROP_DIR у api и worker (README, «Каталог файлов cf и cfe»).") }}
+{% else %}
+<p>Проект 1С «{{ base.name }}». Файл переносится сразу после загрузки: новая версия в Git с датой загрузки.</p>
+<form method="post" action="/bases/{{ base.id }}/upload" class="form" enctype="multipart/form-data" data-guard novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if file_error %}{% set _ = form.errors.update({"file": file_error}) %}{% endif %}
+  {{ ui.form_errors(form) }}
+  <fieldset class="form-section">
+    <legend class="h3">Файл</legend>
+    <div class="field{{ ' has-error' if file_error }}">
+      <label for="f-file">Файл .cf или .cfe</label>
+      <input type="file" id="f-file" name="file" accept=".cf,.cfe" aria-describedby="f-file-help{% if file_error %} f-file-error{% endif %}"{% if file_error %} aria-invalid="true"{% endif %}>
+      <p class="help" id="f-file-help">Не больше {{ max_mb | number }} МБ. Основная конфигурация — файл .cf, расширение — .cfe.</p>
+      {% if file_error %}<p class="field-error" id="f-file-error">{{ file_error }}</p>{% endif %}
+    </div>
+    {% for f in form.sections[0].fields %}{{ ui.field(f, form) }}{% endfor %}
+  </fieldset>
+  <datalist id="platform-versions">{% for v in platform_versions %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+  <div class="form-actions">
+    <button type="submit" class="btn">{{ ui.icon("upload") }}Загрузить и перенести</button>
+    <a class="btn secondary" href="/bases/{{ base.id }}" data-cancel>Отмена</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+# Пример настроек переноса одного хранилища: git1c sync --config sync.toml
+# Пароли в файле не указываются: используйте *_env (имя переменной окружения) или *_file (путь к файлу).
+
+[repository]
+id = "demo"                     # постоянный идентификатор хранилища; пишется в коммиты (Repo-Id)
+timezone = "Europe/Moscow"      # часовой пояс, в котором хранилище записывает время версий
+work_dir = "/var/lib/git1c/demo" # рабочий каталог: служебная база, локальный Git, временные файлы
+start_version = 1               # первая переносимая версия; она становится полным начальным снимком
+
+[source]
+# Источник версий: "tool1cd" (копия каталога хранилища) или "designer" (конфигуратор 1С).
+type = "tool1cd"
+tool1cd = "/usr/local/bin/ctool1cd"
+depot_file = "/srv/depot-copy/demo/1cv8ddb.1CD"
+
+# Для type = "designer":
+# v8 = "/opt/1cv8/x86_64/8.3.27.1936/1cv8"             # Windows: 'C:\Program Files\1cv8\8.3.27.1936\bin\1cv8.exe'
+# infobase = "srv:server\\service_base"                # серверная база; либо путь к каталогу файловой базы
+# infobase_user = ""
+# infobase_password_env = "GIT1C_IB_PASSWORD"
+# repository = "tcp://repo.example.com/demo"
+# repository_user = "reader"
+# repository_password_env = "GIT1C_REPO_PASSWORD"
+# display_wrapper = ["xvfb-run", "-a"]                 # Linux без DISPLAY — по умолчанию; Windows — []
+# extra_env = { }                                      # дополнительные переменные окружения конфигуратора
+# timeout = 3600
+# idle_timeout = 600                                   # остановить, если лог и память не меняются, с; 0 — нет
+
+[export]
+ibcmd = "/opt/1cv8/x86_64/8.3.27.1936/ibcmd"           # Windows: 'C:\Program Files\1cv8\8.3.27.1936\bin\ibcmd.exe'
+# extra_env = { }
+# timeout = 3600
+
+[git]
+remote = "https://gitlab.example.com/group/demo.git"
+branch = "master"
+committer_name = "git1c"
+committer_email = "git1c@example.com"
+email_domain = "repo.1c.local"  # домен условных адресов авторов, не найденных в [authors]
+push_every = 1                  # публиковать после каждых N коммитов
+metadata = true                 # метки — теги, изменённые комментарии — заметки refs/notes/git1c
+vendor_branches = true          # конфигурации поставщиков — в ветках vendor/…, а не cf в основной ветке
+own_vendor_name = ""            # название своей организации: её поставки получают вид own
+
+# Сопоставление пользователей хранилища с авторами коммитов (необязательно).
+[authors]
+"Иванов" = { name = "Иван Иванов", email = "ivanov@example.com" }

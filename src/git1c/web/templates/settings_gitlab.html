@@ -1,0 +1,26 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block actions %}{% if rows %}<a class="btn" href="/settings/gitlab/new">{{ ui.icon("plus") }}Добавить подключение</a>{% endif %}{% endblock %}
+{% block settings %}
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Подключения GitLab">
+<table class="responsive">
+  <caption class="sr-only">Подключения GitLab</caption>
+  <thead><tr><th scope="col">Название</th><th scope="col">Адрес</th><th scope="col">Токен</th><th scope="col">Коммиттер</th><th scope="col" class="num">Проектов 1С</th></tr></thead>
+  <tbody>
+    {% for c in rows %}
+    <tr>
+      <td data-label="Название"><a class="row-link" href="/settings/gitlab/{{ c.id }}">{{ c.name }}</a></td>
+      <td data-label="Адрес" class="mono">{{ c.url }}</td>
+      <td data-label="Токен">{% if c.token_enc %}задан{% else %}{{ ui.status({"key": "warn", "label": "не задан", "tone": "warning", "icon": "triangle-alert"}) }}{% endif %}</td>
+      <td data-label="Коммиттер">{{ c.committer_name }} <span class="sub mono">{{ c.committer_email }}</span></td>
+      <td data-label="Проектов 1С" class="num">{{ used.get(c.id, 0) | number }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+{{ ui.empty("Подключений пока нет", "Подключение GitLab — адрес и токен, с которыми сервис создаёт группы и проекты баз и публикует историю.", "/settings/gitlab/new", "Добавить подключение") }}
+{% endif %}
+{% endblock %}

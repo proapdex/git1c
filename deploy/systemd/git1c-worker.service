@@ -1,0 +1,22 @@
+[Unit]
+Description=git1c worker (перенос хранилищ)
+After=network-online.target git1c-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=git1c
+Group=git1c
+EnvironmentFile=/etc/git1c/git1c.env
+ExecStart=/opt/git1c/venv/bin/git1c worker
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=120
+WorkingDirectory=/var/lib/git1c
+StateDirectory=git1c
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,69 @@
+{% extends layout %}
+{% import "_ui.html" as ui with context %}
+{% import "_tables.html" as tables with context %}
+{% block content %}
+{% call ui.page_header(base.name, subtitle="Проект 1С") %}
+  <a class="btn secondary" href="/bases/{{ base.id }}/edit">{{ ui.icon("pencil") }}Изменить</a>
+  {{ ui.action("/bases/" ~ base.id ~ "/delete", "Удалить", "trash-2", "danger-outline",
+       disabled_reason="",
+       confirm_url="/bases/" ~ base.id ~ "/delete") }}
+{% endcall %}
+{% for f in file_errors %}
+{{ ui.notice("warning", f.error, title="Файл " ~ f.file ~ " не принят") }}
+{% endfor %}
+{% set config_rows = rows | selectattr("repo.extension_name", "equalto", "") | list %}
+{% set ext_rows = rows | rejectattr("repo.extension_name", "equalto", "") | list %}
+<div id="live"{% if live %} hx-get="/bases/{{ base.id }}" hx-trigger="every 10s" hx-select="#live" hx-target="#live" hx-swap="outerHTML" data-live{% endif %}>
+<section aria-labelledby="h-config">
+  <div class="section-head"><h2 id="h-config">Основная конфигурация</h2></div>
+  {% if config_rows %}
+  {{ tables.repo_table(config_rows, show_base=False) }}
+  {% else %}
+  {{ ui.empty("Основной конфигурации пока нет", "Хранилище основной конфигурации переносится в репозиторий config группы проекта; оно в проекте одно.", "/repositories/new?base_id=" ~ base.id ~ "&kind=main", "Добавить основную конфигурацию") }}
+  {% endif %}
+</section>
+<section aria-labelledby="h-ext">
+  <div class="section-head">
+    <h2 id="h-ext">Расширения</h2>
+    {% if ext_rows %}<a class="btn secondary small" href="/repositories/new?base_id={{ base.id }}&kind=extension">{{ ui.icon("plus") }}Добавить расширение</a>{% endif %}
+  </div>
+  {% if ext_rows %}
+  {{ tables.repo_table(ext_rows, show_base=False) }}
+  {% else %}
+  {{ ui.empty("Расширений пока нет", "Каждое расширение — своё хранилище конфигурации и свой репозиторий в группе проекта.", "/repositories/new?base_id=" ~ base.id ~ "&kind=extension", "Добавить расширение") }}
+  {% endif %}
+</section>
+{% if live %}<p class="live-note">{{ ui.icon("refresh-cw") }}Идёт перенос: страница обновляется сама.</p>{% endif %}
+</div>
+<div class="cards">
+  <section class="card" aria-labelledby="h-gitlab">
+    <h2 id="h-gitlab">GitLab</h2>
+    {{ ui.facts([
+      ("Подключение", conn.name if conn else "—"),
+      ("Группа", base.group_path),
+      ("Адрес группы", (conn.url ~ "/" ~ base.group_path) if conn else "—"),
+    ]) }}
+  </section>
+  <section class="card" aria-labelledby="h-compose">
+    <h2 id="h-compose">Состав</h2>
+    {{ ui.facts([
+      ("Ветки поставщиков", "да" if base.vendor_branches else "нет"),
+      ("Снимки проекта", "да" if base.snapshots else "нет"),
+      ("Проект сборки build", "да" if base.build_project else "нет"),
+    ]) }}
+  </section>
+  <section class="card" aria-labelledby="h-drop">
+    <h2 id="h-drop">Файлы cf и cfe</h2>
+    {{ ui.facts([
+      ("Каталог на томе файлов", base.drop_dir or "задаётся при первой загрузке"),
+      ("Автор версий с тома", base.drop_author),
+    ]) }}
+    {% if drop_enabled %}<p><a class="btn secondary small" href="/bases/{{ base.id }}/upload">{{ ui.icon("upload") }}Загрузить cf или cfe</a></p>{% endif %}
+  </section>
+</div>
+<div class="meta">
+  <span>ID {{ base.id }}</span>
+  <span>Создана {{ base.created_at | local_time }}</span>
+  <span>Изменена {{ base.updated_at | local_time }}</span>
+</div>
+{% endblock %}

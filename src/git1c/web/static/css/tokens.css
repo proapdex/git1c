@@ -1,0 +1,132 @@
+/* Токены оформления по брендбуку ProApdex style: светлая и тёмная темы.
+   Значения — только из брендбука; служебные токены (hover, стрелка списка, галочка)
+   выводятся из них.
+   Тема: атрибут data-theme на <html>; без атрибута — системная (prefers-color-scheme). */
+
+:root {
+  --font-text: Montserrat, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: Unbounded, Montserrat, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --control-height: 40px;
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 72px;
+  --content-max: 1440px;
+
+  /* Фирменные цвета */
+  --brand: #01586E;
+  --accent: #00C5D1;
+  --accent-text: #002E3A; /* текст на бирюзовом */
+  --focus: #00C5D1;
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface: #EEFCFD;
+  --surface-raised: #FFFFFF;
+  --shadow-raised: 0 4px 16px rgba(1, 88, 110, 0.12);
+  --text: #000000;
+  --text-secondary: #243438;
+  --text-muted: #767676;
+  --border: #8F8F8F;
+  --border-subtle: #C8C8C8;
+  --icon: #01586E;
+  --link: #01586E;
+  --primary-bg: #01586E;
+  --primary-bg-hover: #00708C;
+  --primary-bg-active: #004054;
+  --primary-text: #FFFFFF;
+  --danger: #CC3038;
+  --success: #1E7F4F;
+  --warning: #9A6200;
+  --info: #01586E;
+  --hover: color-mix(in srgb, var(--brand) 8%, transparent);
+  --brand-text: #01586E;
+  --accent-strong: #01586E; /* бирюзовый текст на светлом фоне заменяется петролем (6.3) */
+  --neutral: #767676;
+  --check-mark: #FFFFFF;
+  --danger-bg: var(--danger);
+  --danger-text: #FFFFFF;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2301586E' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 10 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #202020;
+    --surface: #383838;
+    --surface-raised: #383838;
+    --shadow-raised: none;
+    --text: #FFFFFF;
+    --text-secondary: #B8B8B8;
+    --text-muted: #9E9E9E;
+    --border: #757575;
+    --border-subtle: #606060;
+    --icon: #00C5D1;
+    --link: #00C5D1;
+    --primary-bg: #EEFCFD;
+    --primary-bg-hover: #F8FFFF;
+    --primary-bg-active: #CCF8F8;
+    --primary-text: #01586E;
+    --danger: #FF5C64;
+    --success: #4CC38A;
+    --warning: #F2B544;
+    --info: #00C5D1;
+    --hover: color-mix(in srgb, var(--text) 8%, transparent);
+    --brand-text: #00C5D1;
+    --accent-strong: #00C5D1;
+    --neutral: #9E9E9E;
+    --check-mark: #202020;
+    --danger-bg: var(--danger);
+    --danger-text: var(--bg);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300C5D1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 10 4 4 4-4'/%3E%3C/svg%3E");
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #202020;
+  --surface: #383838;
+  --surface-raised: #383838;
+  --shadow-raised: none;
+  --text: #FFFFFF;
+  --text-secondary: #B8B8B8;
+  --text-muted: #9E9E9E;
+  --border: #757575;
+  --border-subtle: #606060;
+  --icon: #00C5D1;
+  --link: #00C5D1;
+  --primary-bg: #EEFCFD;
+  --primary-bg-hover: #F8FFFF;
+  --primary-bg-active: #CCF8F8;
+  --primary-text: #01586E;
+  --danger: #FF5C64;
+  --success: #4CC38A;
+  --warning: #F2B544;
+  --info: #00C5D1;
+  --hover: color-mix(in srgb, var(--text) 8%, transparent);
+  --brand-text: #00C5D1;
+  --accent-strong: #00C5D1;
+  --neutral: #9E9E9E;
+  --check-mark: #202020;
+  --danger-bg: var(--danger);
+  --danger-text: var(--bg);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300C5D1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 10 4 4 4-4'/%3E%3C/svg%3E");
+}
