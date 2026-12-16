@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkgit1c_docs)?self.webpackChunkgit1c_docs:self.webpackChunkgit1c_docs=[]).push([[8122],{8122(c,e,s){s.d(e,{createPacketServices:()=>a.$});var a=s(8484);s(184)}}]);

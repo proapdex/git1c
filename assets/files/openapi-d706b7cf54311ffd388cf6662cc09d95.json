@@ -1,0 +1,5530 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "git1c",
+    "version": "0.8.3"
+  },
+  "paths": {
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Текущий пользователь",
+        "operationId": "api_me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Me Api V1 Me Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Состояние сервиса",
+        "operationId": "api_status_api_v1_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Status Api V1 Status Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gitlab-connections": {
+      "get": {
+        "tags": [
+          "gitlab"
+        ],
+        "summary": "Список подключений GitLab",
+        "operationId": "gitlab_list_api_v1_gitlab_connections_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GitlabConnectionOut"
+                  },
+                  "type": "array",
+                  "title": "Response Gitlab List Api V1 Gitlab Connections Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gitlab"
+        ],
+        "summary": "Создать подключение GitLab",
+        "operationId": "gitlab_create_api_v1_gitlab_connections_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitlabConnectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitlabConnectionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gitlab-connections/{conn_id}": {
+      "get": {
+        "tags": [
+          "gitlab"
+        ],
+        "summary": "Подключение GitLab",
+        "operationId": "gitlab_get_api_v1_gitlab_connections__conn_id__get",
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitlabConnectionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "gitlab"
+        ],
+        "summary": "Изменить подключение GitLab",
+        "operationId": "gitlab_update_api_v1_gitlab_connections__conn_id__patch",
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitlabConnectionPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitlabConnectionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "gitlab"
+        ],
+        "summary": "Удалить подключение GitLab",
+        "operationId": "gitlab_delete_api_v1_gitlab_connections__conn_id__delete",
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gitlab-connections/{conn_id}/check": {
+      "post": {
+        "tags": [
+          "gitlab"
+        ],
+        "summary": "Проверить подключение GitLab",
+        "description": "Проверка подключения: доступность GitLab и действительность токена.",
+        "operationId": "gitlab_check_api_v1_gitlab_connections__conn_id__check_post",
+        "parameters": [
+          {
+            "name": "conn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Conn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitlabCheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/license-sources": {
+      "get": {
+        "tags": [
+          "licenses"
+        ],
+        "summary": "Список источников лицензий",
+        "operationId": "license_list_api_v1_license_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LicenseSourceOut"
+                  },
+                  "type": "array",
+                  "title": "Response License List Api V1 License Sources Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "licenses"
+        ],
+        "summary": "Создать источник лицензий",
+        "operationId": "license_create_api_v1_license_sources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseSourceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseSourceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/license-sources/{src_id}": {
+      "get": {
+        "tags": [
+          "licenses"
+        ],
+        "summary": "Источник лицензий",
+        "operationId": "license_get_api_v1_license_sources__src_id__get",
+        "parameters": [
+          {
+            "name": "src_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Src Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseSourceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "licenses"
+        ],
+        "summary": "Изменить источник лицензий",
+        "operationId": "license_update_api_v1_license_sources__src_id__patch",
+        "parameters": [
+          {
+            "name": "src_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Src Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseSourcePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseSourceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "licenses"
+        ],
+        "summary": "Удалить источник лицензий",
+        "operationId": "license_delete_api_v1_license_sources__src_id__delete",
+        "parameters": [
+          {
+            "name": "src_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Src Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/service-infobases": {
+      "get": {
+        "tags": [
+          "service-infobases"
+        ],
+        "summary": "Список служебных баз",
+        "operationId": "infobase_list_api_v1_service_infobases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceInfobaseOut"
+                  },
+                  "type": "array",
+                  "title": "Response Infobase List Api V1 Service Infobases Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "service-infobases"
+        ],
+        "summary": "Создать служебную базу",
+        "operationId": "infobase_create_api_v1_service_infobases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceInfobaseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceInfobaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/service-infobases/{ib_id}": {
+      "get": {
+        "tags": [
+          "service-infobases"
+        ],
+        "summary": "Служебная база",
+        "operationId": "infobase_get_api_v1_service_infobases__ib_id__get",
+        "parameters": [
+          {
+            "name": "ib_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ib Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceInfobaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "service-infobases"
+        ],
+        "summary": "Изменить служебную базу",
+        "operationId": "infobase_update_api_v1_service_infobases__ib_id__patch",
+        "parameters": [
+          {
+            "name": "ib_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ib Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceInfobaseCreatePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceInfobaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "service-infobases"
+        ],
+        "summary": "Удалить служебную базу",
+        "operationId": "infobase_delete_api_v1_service_infobases__ib_id__delete",
+        "parameters": [
+          {
+            "name": "ib_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ib Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platforms": {
+      "get": {
+        "tags": [
+          "platforms"
+        ],
+        "summary": "Список версий платформы 1С",
+        "operationId": "platform_list_api_v1_platforms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformOut"
+                  },
+                  "type": "array",
+                  "title": "Response Platform List Api V1 Platforms Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platforms"
+        ],
+        "summary": "Добавить версию платформы 1С",
+        "operationId": "platform_create_api_v1_platforms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platforms/{platform_id}": {
+      "get": {
+        "tags": [
+          "platforms"
+        ],
+        "summary": "Версия платформы 1С",
+        "operationId": "platform_get_api_v1_platforms__platform_id__get",
+        "parameters": [
+          {
+            "name": "platform_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Platform Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "platforms"
+        ],
+        "summary": "Удалить версию платформы 1С",
+        "operationId": "platform_delete_api_v1_platforms__platform_id__delete",
+        "parameters": [
+          {
+            "name": "platform_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Platform Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storages": {
+      "get": {
+        "tags": [
+          "storages"
+        ],
+        "summary": "Список хранилищ",
+        "operationId": "storage_list_api_v1_storages_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StorageOut"
+                  },
+                  "type": "array",
+                  "title": "Response Storage List Api V1 Storages Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "storages"
+        ],
+        "summary": "Создать хранилище",
+        "operationId": "storage_create_api_v1_storages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storages/{storage_id}": {
+      "get": {
+        "tags": [
+          "storages"
+        ],
+        "summary": "Хранилище",
+        "operationId": "storage_get_api_v1_storages__storage_id__get",
+        "parameters": [
+          {
+            "name": "storage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Storage Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "storages"
+        ],
+        "summary": "Изменить хранилище",
+        "operationId": "storage_update_api_v1_storages__storage_id__patch",
+        "parameters": [
+          {
+            "name": "storage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Storage Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoragePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "storages"
+        ],
+        "summary": "Удалить хранилище",
+        "operationId": "storage_delete_api_v1_storages__storage_id__delete",
+        "parameters": [
+          {
+            "name": "storage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Storage Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bases": {
+      "get": {
+        "tags": [
+          "bases"
+        ],
+        "summary": "Список проектов 1С",
+        "operationId": "base_list_api_v1_bases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BaseOut"
+                  },
+                  "type": "array",
+                  "title": "Response Base List Api V1 Bases Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "bases"
+        ],
+        "summary": "Создать проект 1С",
+        "operationId": "base_create_api_v1_bases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bases/{base_id}": {
+      "get": {
+        "tags": [
+          "bases"
+        ],
+        "summary": "Проект 1С",
+        "operationId": "base_get_api_v1_bases__base_id__get",
+        "parameters": [
+          {
+            "name": "base_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Base Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "bases"
+        ],
+        "summary": "Изменить проект 1С",
+        "operationId": "base_update_api_v1_bases__base_id__patch",
+        "parameters": [
+          {
+            "name": "base_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Base Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "bases"
+        ],
+        "summary": "Удалить проект 1С",
+        "operationId": "base_delete_api_v1_bases__base_id__delete",
+        "parameters": [
+          {
+            "name": "base_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Base Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repositories": {
+      "get": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Список хранилищ конфигурации",
+        "operationId": "repo_list_api_v1_repositories_get",
+        "parameters": [
+          {
+            "name": "base_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "только хранилища конфигурации проекта 1С",
+              "title": "Base Id"
+            },
+            "description": "только хранилища конфигурации проекта 1С"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RepositoryOut"
+                  },
+                  "title": "Response Repo List Api V1 Repositories Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Создать хранилище конфигурации",
+        "operationId": "repo_create_api_v1_repositories_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepositoryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repositories/{repo_id}": {
+      "get": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Хранилище конфигурации",
+        "operationId": "repo_get_api_v1_repositories__repo_id__get",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Изменить хранилище конфигурации",
+        "operationId": "repo_update_api_v1_repositories__repo_id__patch",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepositoryCreatePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Удалить хранилище конфигурации",
+        "operationId": "repo_delete_api_v1_repositories__repo_id__delete",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repositories/{repo_id}/sync": {
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Опросить хранилище конфигурации",
+        "description": "Ручной опрос хранилища. Если задание хранилища уже ждёт или выполняется,\nновое не создаётся (``created: false``).",
+        "operationId": "repo_sync_api_v1_repositories__repo_id__sync_post",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repositories/{repo_id}/accept-history": {
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Перенести поверх истории ветки GitLab",
+        "description": "Перенос поверх истории ветки GitLab (``history_conflict``): коммиты в GitLab\nостаются, история хранилища добавляется поверх них. ``head`` — вершина из\n``history_conflict.sha``: если ветка изменилась, подтверждение не принимается.",
+        "operationId": "repo_accept_history_api_v1_repositories__repo_id__accept_history_post",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptHistoryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repositories/{repo_id}/check": {
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Проверить хранилище конфигурации",
+        "description": "Проверка подключения хранилища заданием ``check`` в worker: платформа, источник\nверсий, GitLab. Итог — в ``result`` задания.",
+        "operationId": "repo_check_api_v1_repositories__repo_id__check_post",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repositories/{repo_id}/versions": {
+      "get": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "Версии хранилища конфигурации",
+        "operationId": "repo_versions_api_v1_repositories__repo_id__versions_get",
+        "parameters": [
+          {
+            "name": "repo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repo Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "сколько версий вернуть",
+              "default": 100,
+              "title": "Limit"
+            },
+            "description": "сколько версий вернуть"
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "версии с номером меньше этого",
+              "title": "Before"
+            },
+            "description": "версии с номером меньше этого"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VersionOut"
+                  },
+                  "title": "Response Repo Versions Api V1 Repositories  Repo Id  Versions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/authors": {
+      "get": {
+        "tags": [
+          "authors"
+        ],
+        "summary": "Список авторов",
+        "operationId": "author_list_api_v1_authors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuthorOut"
+                  },
+                  "type": "array",
+                  "title": "Response Author List Api V1 Authors Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "authors"
+        ],
+        "summary": "Создать автора",
+        "operationId": "author_create_api_v1_authors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/authors/{obj_id}": {
+      "get": {
+        "tags": [
+          "authors"
+        ],
+        "summary": "Автор",
+        "operationId": "author_get_api_v1_authors__obj_id__get",
+        "parameters": [
+          {
+            "name": "obj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Obj Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "authors"
+        ],
+        "summary": "Изменить автора",
+        "operationId": "author_update_api_v1_authors__obj_id__patch",
+        "parameters": [
+          {
+            "name": "obj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Obj Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "authors"
+        ],
+        "summary": "Удалить автора",
+        "operationId": "author_delete_api_v1_authors__obj_id__delete",
+        "parameters": [
+          {
+            "name": "obj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Obj Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors": {
+      "get": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Список поставщиков",
+        "operationId": "vendor_list_api_v1_vendors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VendorOut"
+                  },
+                  "type": "array",
+                  "title": "Response Vendor List Api V1 Vendors Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Создать поставщика",
+        "operationId": "vendor_create_api_v1_vendors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/{vendor_id}": {
+      "get": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Поставщик",
+        "operationId": "vendor_get_api_v1_vendors__vendor_id__get",
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Изменить поставщика",
+        "operationId": "vendor_update_api_v1_vendors__vendor_id__patch",
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Удалить поставщика",
+        "operationId": "vendor_delete_api_v1_vendors__vendor_id__delete",
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Настройки сервиса",
+        "operationId": "settings_get_api_v1_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceSettingsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Изменить настройки сервиса",
+        "operationId": "settings_put_api_v1_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drop": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Файлы каталога cf и cfe",
+        "operationId": "drop_list_api_v1_drop_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "состояние: discovered, confirmed, ignored, missing",
+              "title": "State"
+            },
+            "description": "состояние: discovered, confirmed, ignored, missing"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DropItemOut"
+                  },
+                  "title": "Response Drop List Api V1 Drop Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bases/{base_id}/files": {
+      "post": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Загрузить cf или cfe в проект 1С",
+        "description": "Загрузка cf или cfe в проект 1С: хранилище источника «каталог файлов» создаётся при\nпервой загрузке, перенос ставится сразу; дата версии — время загрузки.",
+        "operationId": "project_upload_api_v1_bases__base_id__files_post",
+        "parameters": [
+          {
+            "name": "base_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Base Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_project_upload_api_v1_bases__base_id__files_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Список заданий",
+        "operationId": "job_list_api_v1_jobs_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "состояние: queued, running, done, failed, cancelled",
+              "title": "State"
+            },
+            "description": "состояние: queued, running, done, failed, cancelled"
+          },
+          {
+            "name": "repository_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "только задания хранилища конфигурации",
+              "title": "Repository Id"
+            },
+            "description": "только задания хранилища конфигурации"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "сколько заданий вернуть, новые первыми",
+              "default": 100,
+              "title": "Limit"
+            },
+            "description": "сколько заданий вернуть, новые первыми"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobOut"
+                  },
+                  "title": "Response Job List Api V1 Jobs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Отменить задание",
+        "description": "Отмена: ожидающее задание отменяется сразу, выполняемое — исполнителем\n(состояние ``cancelling``, затем ``cancelled``).",
+        "operationId": "job_cancel_api_v1_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Задание",
+        "operationId": "job_get_api_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptHistoryIn": {
+        "properties": {
+          "head": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 7,
+            "title": "Head",
+            "description": "Вершина ветки GitLab из `history_conflict.sha`: перенос поверх неё подтверждён."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "head"
+        ],
+        "title": "AcceptHistoryIn",
+        "description": "Подтверждение переноса поверх истории ветки GitLab."
+      },
+      "AttemptOut": {
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt",
+            "description": "Номер попытки."
+          },
+          "worker_id": {
+            "type": "string",
+            "title": "Worker Id",
+            "description": "Исполнитель (`<worker>/<номер>`)."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At",
+            "description": "Начало (UTC)."
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At",
+            "description": "Окончание (UTC)."
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome",
+            "description": "`running`, `done`, `error`, `cancelled`, `released` — возвращено в очередь при остановке, `lost` —\nаренду перехватил другой исполнитель."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Текст ошибки."
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "worker_id",
+          "started_at",
+          "finished_at",
+          "outcome",
+          "error"
+        ],
+        "title": "AttemptOut",
+        "description": "Попытка выполнения задания."
+      },
+      "AuthorIn": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Login",
+            "description": "Пользователь хранилища."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Имя автора коммитов."
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Email автора коммитов."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "name",
+          "email"
+        ],
+        "title": "AuthorIn",
+        "description": "Соответствие пользователя хранилища автору коммитов."
+      },
+      "AuthorOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор."
+          },
+          "login": {
+            "type": "string",
+            "title": "Login",
+            "description": "Пользователь хранилища."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Имя автора."
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Email автора."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "name",
+          "email"
+        ],
+        "title": "AuthorOut"
+      },
+      "AuthorPatch": {
+        "properties": {
+          "login": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Login",
+            "description": "Пользователь хранилища."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Имя автора коммитов."
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email автора коммитов."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AuthorPatch"
+      },
+      "BaseIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Название проекта 1С."
+          },
+          "gitlab_connection_id": {
+            "type": "integer",
+            "title": "Gitlab Connection Id",
+            "description": "Подключение GitLab."
+          },
+          "group_path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Path",
+            "description": "Группа GitLab проекта внутри корневой группы; пусто — `<корневая группа>/<название латиницей>`."
+          },
+          "vendor_branches": {
+            "type": "boolean",
+            "title": "Vendor Branches",
+            "description": "Конфигурации поставщиков — в ветках `vendor/…`, а не в основной ветке.",
+            "default": true
+          },
+          "snapshots": {
+            "type": "boolean",
+            "title": "Snapshots",
+            "description": "Ставить снимки — теги `snapshot/…` на вершинах всех проектов после новых версий.",
+            "default": true
+          },
+          "build_project": {
+            "type": "boolean",
+            "title": "Build Project",
+            "description": "Создать проект сборки `build` в группе.",
+            "default": true
+          },
+          "drop_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Dir",
+            "description": "Каталог проекта в каталоге файлов cf и cfe (`GIT1C_DROP_DIR`): одно имя без пути."
+          },
+          "drop_author": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Drop Author",
+            "description": "Автор версий из файлов, положенных в каталог напрямую.",
+            "default": "Загрузка файлов"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "gitlab_connection_id"
+        ],
+        "title": "BaseIn",
+        "description": "Проект 1С — группа GitLab с проектами конфигурации и расширений."
+      },
+      "BaseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор проекта 1С."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Название."
+          },
+          "gitlab_connection_id": {
+            "type": "integer",
+            "title": "Gitlab Connection Id",
+            "description": "Подключение GitLab."
+          },
+          "group_path": {
+            "type": "string",
+            "title": "Group Path",
+            "description": "Группа GitLab проекта."
+          },
+          "vendor_branches": {
+            "type": "boolean",
+            "title": "Vendor Branches",
+            "description": "Конфигурации поставщиков — в ветках `vendor/…`."
+          },
+          "snapshots": {
+            "type": "boolean",
+            "title": "Snapshots",
+            "description": "Ставятся ли снимки."
+          },
+          "build_project": {
+            "type": "boolean",
+            "title": "Build Project",
+            "description": "Создаётся ли проект сборки."
+          },
+          "drop_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Dir",
+            "description": "Каталог проекта в каталоге файлов."
+          },
+          "drop_author": {
+            "type": "string",
+            "title": "Drop Author",
+            "description": "Автор версий из файлов."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "gitlab_connection_id",
+          "group_path",
+          "vendor_branches",
+          "snapshots",
+          "build_project",
+          "drop_dir",
+          "drop_author",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BaseOut"
+      },
+      "BasePatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Название проекта 1С."
+          },
+          "gitlab_connection_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gitlab Connection Id",
+            "description": "Подключение GitLab."
+          },
+          "group_path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Path",
+            "description": "Группа GitLab проекта внутри корневой группы; пусто — `<корневая группа>/<название латиницей>`."
+          },
+          "vendor_branches": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor Branches",
+            "description": "Конфигурации поставщиков — в ветках `vendor/…`, а не в основной ветке."
+          },
+          "snapshots": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshots",
+            "description": "Ставить снимки — теги `snapshot/…` на вершинах всех проектов после новых версий."
+          },
+          "build_project": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Project",
+            "description": "Создать проект сборки `build` в группе."
+          },
+          "drop_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Dir",
+            "description": "Каталог проекта в каталоге файлов cf и cfe (`GIT1C_DROP_DIR`): одно имя без пути."
+          },
+          "drop_author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Author",
+            "description": "Автор версий из файлов, положенных в каталог напрямую."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BasePatch"
+      },
+      "Body_project_upload_api_v1_bases__base_id__files_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "файл .cf или .cfe"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "main — основная конфигурация (.cf), extension — расширение (.cfe)"
+          },
+          "repository_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Id",
+            "description": "обновляемое расширение; не задано — новое расширение"
+          },
+          "platform_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version",
+            "description": "версия платформы 1С; по умолчанию — новейшая установленная"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Author",
+            "description": "автор версии; пусто — пользователь API",
+            "default": ""
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Comment",
+            "description": "комментарий версии",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "kind"
+        ],
+        "title": "Body_project_upload_api_v1_bases__base_id__files_post"
+      },
+      "CancelOut": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id",
+            "description": "Задание."
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "Состояние после запроса: `cancelled` или `cancelling`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "state"
+        ],
+        "title": "CancelOut",
+        "description": "Итог запроса отмены."
+      },
+      "CheckItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Что проверялось."
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "Успешно ли."
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Подробности."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "CheckItem",
+        "description": "Результат одной проверки."
+      },
+      "DropItemOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор."
+          },
+          "dir": {
+            "type": "string",
+            "title": "Dir",
+            "description": "Каталог проекта 1С в каталоге файлов."
+          },
+          "file": {
+            "type": "string",
+            "title": "File",
+            "description": "Имя файла."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "`cf` или `cfe`."
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size",
+            "description": "Размер, байт."
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256",
+            "description": "Хеш содержимого; `null` — ещё не посчитан."
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "`discovered` — обнаружен, `confirmed` — переносится, `ignored` — пропущен, `missing` — пропал."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Почему файл не переносится."
+          },
+          "repository_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Id",
+            "description": "Хранилище конфигурации файла."
+          },
+          "base_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Id",
+            "description": "Проект 1С каталога."
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At",
+            "description": "Когда менялись размер или время файла (UTC); от него считается стабильность."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения записи (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dir",
+          "file",
+          "kind",
+          "size",
+          "sha256",
+          "state",
+          "error",
+          "repository_id",
+          "changed_at",
+          "updated_at"
+        ],
+        "title": "DropItemOut",
+        "description": "Файл в каталоге файлов cf и cfe."
+      },
+      "GitlabCheckOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "Все проверки успешны."
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckItem"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Проверки по порядку."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "checks"
+        ],
+        "title": "GitlabCheckOut"
+      },
+      "GitlabConnectionIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Название подключения."
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url",
+            "description": "Адрес GitLab, например `https://gitlab.example.com`."
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token",
+            "description": "Токен группы или пользователя с правами `api` и `write_repository` (роль не ниже Maintainer). Только\nпринимается; пустая строка или `null` удаляет."
+          },
+          "committer_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Committer Name",
+            "description": "Имя коммиттера коммитов переноса.",
+            "default": "git1c"
+          },
+          "committer_email": {
+            "type": "string",
+            "title": "Committer Email",
+            "description": "Email коммиттера коммитов переноса.",
+            "default": "git1c@localhost"
+          },
+          "ca_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca File",
+            "description": "Файл PEM с корневым сертификатом для GitLab с собственным удостоверяющим центром (путь на машинах api и\nworker)."
+          },
+          "root_group": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Root Group",
+            "description": "Корневая группа: создаётся в GitLab заранее, группы проектов 1С и проект шаблонов CI сервис создаёт\nвнутри неё."
+          },
+          "ci_template_project": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Template Project",
+            "description": "Проект шаблонов CI; пусто — `<корневая группа>/ci-templates`, сервис создаёт его с `build.yml`."
+          },
+          "ci_template_ref": {
+            "type": "string",
+            "title": "Ci Template Ref",
+            "description": "Ветка или тег проекта шаблонов CI, на который ссылаются проекты сборки.",
+            "default": "main"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "root_group"
+        ],
+        "title": "GitlabConnectionIn",
+        "description": "Подключение GitLab."
+      },
+      "GitlabConnectionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор подключения."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Название подключения."
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Адрес GitLab."
+          },
+          "token_set": {
+            "type": "boolean",
+            "title": "Token Set",
+            "description": "Задан ли токен."
+          },
+          "committer_name": {
+            "type": "string",
+            "title": "Committer Name",
+            "description": "Имя коммиттера."
+          },
+          "committer_email": {
+            "type": "string",
+            "title": "Committer Email",
+            "description": "Email коммиттера."
+          },
+          "ca_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca File",
+            "description": "Файл корневых сертификатов."
+          },
+          "root_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Group",
+            "description": "Корневая группа."
+          },
+          "ci_template_project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Template Project",
+            "description": "Проект шаблонов CI; `null` — `<корневая группа>/ci-templates`."
+          },
+          "ci_template_ref": {
+            "type": "string",
+            "title": "Ci Template Ref",
+            "description": "Ветка или тег проекта шаблонов CI."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "url",
+          "token_set",
+          "committer_name",
+          "committer_email",
+          "ca_file",
+          "root_group",
+          "ci_template_project",
+          "ci_template_ref",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "GitlabConnectionOut"
+      },
+      "GitlabConnectionPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Название подключения."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Адрес GitLab, например `https://gitlab.example.com`."
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token",
+            "description": "Токен группы или пользователя с правами `api` и `write_repository` (роль не ниже Maintainer). Только\nпринимается; пустая строка или `null` удаляет."
+          },
+          "committer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committer Name",
+            "description": "Имя коммиттера коммитов переноса."
+          },
+          "committer_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committer Email",
+            "description": "Email коммиттера коммитов переноса."
+          },
+          "ca_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca File",
+            "description": "Файл PEM с корневым сертификатом для GitLab с собственным удостоверяющим центром (путь на машинах api и\nworker)."
+          },
+          "root_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Group",
+            "description": "Корневая группа: создаётся в GitLab заранее, группы проектов 1С и проект шаблонов CI сервис создаёт\nвнутри неё."
+          },
+          "ci_template_project": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Template Project",
+            "description": "Проект шаблонов CI; пусто — `<корневая группа>/ci-templates`, сервис создаёт его с `build.yml`."
+          },
+          "ci_template_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Template Ref",
+            "description": "Ветка или тег проекта шаблонов CI, на который ссылаются проекты сборки."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GitlabConnectionPatch"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryConflictOut": {
+        "properties": {
+          "sha": {
+            "type": "string",
+            "title": "Sha",
+            "description": "Вершина ветки GitLab."
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject",
+            "description": "Заголовок её коммита."
+          },
+          "author": {
+            "type": "string",
+            "title": "Author",
+            "description": "Автор коммита."
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "Дата коммита."
+          },
+          "repo_id": {
+            "type": "string",
+            "title": "Repo Id",
+            "description": "`Repo-Id` коммита; пусто — коммит создан не переносом."
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Версия хранилища коммита, если он создан переносом."
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "description": "Пользователь хранилища коммита."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sha",
+          "subject",
+          "author",
+          "date",
+          "repo_id",
+          "version",
+          "user"
+        ],
+        "title": "HistoryConflictOut",
+        "description": "Ветка GitLab с историей, которую перенос не может продолжить."
+      },
+      "JobDetailOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор задания."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Вид: `sync` — опрос хранилища, `check` — проверка подключения, `snapshot` — снимок проекта 1С."
+          },
+          "repository_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Id",
+            "description": "Хранилище конфигурации."
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "`queued`, `running`, `done`, `failed`, `cancelled`."
+          },
+          "cancel_requested": {
+            "type": "boolean",
+            "title": "Cancel Requested",
+            "description": "Запрошена отмена: выполняемое задание останавливается исполнителем."
+          },
+          "license_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Slot",
+            "description": "Занятый слот источника лицензий (`<источник>:<номер>`)."
+          },
+          "not_before": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Not Before",
+            "description": "Не раньше этого времени (UTC): пауза перед повтором."
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "Сделано попыток."
+          },
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts",
+            "description": "Предел попыток."
+          },
+          "lease_owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Owner",
+            "description": "Исполнитель, выполняющий задание."
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Текст последней ошибки."
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind",
+            "description": "Вид последней ошибки: ключ из справки «Виды сбоев», например `gitlab_access`."
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "Итог задания, например результаты проверки подключения."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At",
+            "description": "Время завершения (UTC)."
+          },
+          "attempt_log": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptOut"
+            },
+            "type": "array",
+            "title": "Attempt Log",
+            "description": "Попытки задания."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "repository_id",
+          "state",
+          "cancel_requested",
+          "license_slot",
+          "not_before",
+          "attempts",
+          "max_attempts",
+          "lease_owner",
+          "last_error",
+          "created_at",
+          "updated_at",
+          "finished_at",
+          "attempt_log"
+        ],
+        "title": "JobDetailOut"
+      },
+      "JobOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор задания."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Вид: `sync` — опрос хранилища, `check` — проверка подключения, `snapshot` — снимок проекта 1С."
+          },
+          "repository_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Id",
+            "description": "Хранилище конфигурации."
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "`queued`, `running`, `done`, `failed`, `cancelled`."
+          },
+          "cancel_requested": {
+            "type": "boolean",
+            "title": "Cancel Requested",
+            "description": "Запрошена отмена: выполняемое задание останавливается исполнителем."
+          },
+          "license_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Slot",
+            "description": "Занятый слот источника лицензий (`<источник>:<номер>`)."
+          },
+          "not_before": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Not Before",
+            "description": "Не раньше этого времени (UTC): пауза перед повтором."
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "Сделано попыток."
+          },
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts",
+            "description": "Предел попыток."
+          },
+          "lease_owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Owner",
+            "description": "Исполнитель, выполняющий задание."
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Текст последней ошибки."
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind",
+            "description": "Вид последней ошибки: ключ из справки «Виды сбоев», например `gitlab_access`."
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "Итог задания, например результаты проверки подключения."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At",
+            "description": "Время завершения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "repository_id",
+          "state",
+          "cancel_requested",
+          "license_slot",
+          "not_before",
+          "attempts",
+          "max_attempts",
+          "lease_owner",
+          "last_error",
+          "created_at",
+          "updated_at",
+          "finished_at"
+        ],
+        "title": "JobOut",
+        "description": "Задание очереди."
+      },
+      "LicenseSourceIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Название источника."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cluster",
+              "license_server",
+              "hasp",
+              "software"
+            ],
+            "title": "Kind",
+            "description": "Вид: `cluster` — лицензии кластера 1С, `license_server` — сервер лицензирования, `hasp` — аппаратный\nключ, `software` — программная лицензия."
+          },
+          "max_concurrent": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Max Concurrent",
+            "description": "Сколько конфигураторов с этим источником запускаются одновременно.",
+            "default": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "description": "Примечание.",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "title": "LicenseSourceIn",
+        "description": "Источник лицензий 1С."
+      },
+      "LicenseSourceOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор источника."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Название источника."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Вид: `cluster`, `license_server`, `hasp`, `software`."
+          },
+          "max_concurrent": {
+            "type": "integer",
+            "title": "Max Concurrent",
+            "description": "Число одновременных запусков."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Примечание."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "max_concurrent",
+          "description",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LicenseSourceOut"
+      },
+      "LicenseSourcePatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Название источника."
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cluster",
+                  "license_server",
+                  "hasp",
+                  "software"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind",
+            "description": "Вид: `cluster` — лицензии кластера 1С, `license_server` — сервер лицензирования, `hasp` — аппаратный\nключ, `software` — программная лицензия."
+          },
+          "max_concurrent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Concurrent",
+            "description": "Сколько конфигураторов с этим источником запускаются одновременно."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Примечание."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LicenseSourcePatch"
+      },
+      "PlatformIn": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Версия платформы 1С: четыре числа через точку, например `8.3.25.1374`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "PlatformIn"
+      },
+      "PlatformOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор версии."
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Версия платформы 1С."
+          },
+          "installed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installed",
+            "description": "Есть ли каталог версии в `GIT1C_PLATFORMS_DIR` процесса api; `null` — каталог не задан."
+          },
+          "storages": {
+            "type": "integer",
+            "title": "Storages",
+            "description": "Сколько хранилищ на этой версии."
+          },
+          "repositories": {
+            "type": "integer",
+            "title": "Repositories",
+            "description": "Сколько хранилищ конфигурации на этой версии."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "installed",
+          "storages",
+          "repositories",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlatformOut"
+      },
+      "RepositoryCreate": {
+        "properties": {
+          "base_id": {
+            "type": "integer",
+            "title": "Base Id",
+            "description": "Проект 1С."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Название."
+          },
+          "repo_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo Key",
+            "description": "Постоянный идентификатор источника (trailer `Repo-Id` коммитов); не задан — создаётся. После первого\nкоммита не меняется."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "configuration",
+              "extension"
+            ],
+            "title": "Kind",
+            "description": "`configuration` — основная конфигурация, `extension` — расширение. Имя расширения определяется по\nпервой выгрузке.",
+            "default": "configuration"
+          },
+          "project_path": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Project Path",
+            "description": "Путь проекта GitLab в группе проекта 1С; `build` зарезервирован."
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch",
+            "description": "Ветка переноса.",
+            "default": "master"
+          },
+          "source_kind": {
+            "type": "string",
+            "enum": [
+              "tool1cd",
+              "designer",
+              "files"
+            ],
+            "title": "Source Kind",
+            "description": "Источник версий: `designer` — конфигуратор, `tool1cd` — чтение каталога хранилища, `files` — файлы cf и\ncfe."
+          },
+          "storage_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Id",
+            "description": "Хранилище (сервер или каталог хранилищ) для `designer` и `tool1cd`."
+          },
+          "storage_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Name",
+            "description": "Имя хранилища конфигурации в хранилище."
+          },
+          "repository_user": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository User",
+            "description": "Пользователь хранилища конфигурации (для `designer`)."
+          },
+          "service_infobase_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Infobase Id",
+            "description": "Служебная база конфигуратора (для `designer`)."
+          },
+          "drop_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop File",
+            "description": "Имя файла в каталоге проекта 1С (для `files`)."
+          },
+          "platform_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version",
+            "description": "Версия платформы 1С источника `files`; у остальных — версия хранилища."
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Часовой пояс, в котором хранилище записывает время версий, например `Europe/Moscow`."
+          },
+          "start_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Start Version",
+            "description": "С какой версии хранилища начинать перенос.",
+            "default": 1
+          },
+          "poll_interval_minutes": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Poll Interval Minutes",
+            "description": "Интервал опроса хранилища, мин.",
+            "default": 60
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Включено ли хранилище: отключённое не опрашивается.",
+            "default": true
+          },
+          "repository_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Password",
+            "description": "Пароль пользователя хранилища. Только принимается; пустая строка или `null` удаляет."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_id",
+          "name",
+          "project_path",
+          "source_kind",
+          "timezone"
+        ],
+        "title": "RepositoryCreate"
+      },
+      "RepositoryCreatePatch": {
+        "properties": {
+          "base_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Id",
+            "description": "Проект 1С."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Название."
+          },
+          "repo_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo Key",
+            "description": "Постоянный идентификатор источника (trailer `Repo-Id` коммитов); не задан — создаётся. После первого\nкоммита не меняется."
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "configuration",
+                  "extension"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind",
+            "description": "`configuration` — основная конфигурация, `extension` — расширение. Имя расширения определяется по\nпервой выгрузке."
+          },
+          "project_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Path",
+            "description": "Путь проекта GitLab в группе проекта 1С; `build` зарезервирован."
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch",
+            "description": "Ветка переноса."
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tool1cd",
+                  "designer",
+                  "files"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind",
+            "description": "Источник версий: `designer` — конфигуратор, `tool1cd` — чтение каталога хранилища, `files` — файлы cf и\ncfe."
+          },
+          "storage_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Id",
+            "description": "Хранилище (сервер или каталог хранилищ) для `designer` и `tool1cd`."
+          },
+          "storage_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Name",
+            "description": "Имя хранилища конфигурации в хранилище."
+          },
+          "repository_user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository User",
+            "description": "Пользователь хранилища конфигурации (для `designer`)."
+          },
+          "service_infobase_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Infobase Id",
+            "description": "Служебная база конфигуратора (для `designer`)."
+          },
+          "drop_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop File",
+            "description": "Имя файла в каталоге проекта 1С (для `files`)."
+          },
+          "platform_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version",
+            "description": "Версия платформы 1С источника `files`; у остальных — версия хранилища."
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "Часовой пояс, в котором хранилище записывает время версий, например `Europe/Moscow`."
+          },
+          "start_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Version",
+            "description": "С какой версии хранилища начинать перенос."
+          },
+          "poll_interval_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poll Interval Minutes",
+            "description": "Интервал опроса хранилища, мин."
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active",
+            "description": "Включено ли хранилище: отключённое не опрашивается."
+          },
+          "repository_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Password",
+            "description": "Пароль пользователя хранилища. Только принимается; пустая строка или `null` удаляет."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RepositoryCreatePatch"
+      },
+      "RepositoryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор хранилища конфигурации."
+          },
+          "base_id": {
+            "type": "integer",
+            "title": "Base Id",
+            "description": "Проект 1С."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Название."
+          },
+          "repo_key": {
+            "type": "string",
+            "title": "Repo Key",
+            "description": "Постоянный идентификатор источника (trailer `Repo-Id`)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "configuration",
+              "extension"
+            ],
+            "title": "Kind",
+            "description": "`configuration` или `extension`."
+          },
+          "extension_name": {
+            "type": "string",
+            "title": "Extension Name",
+            "description": "Имя расширения; пусто у основной конфигурации."
+          },
+          "project_path": {
+            "type": "string",
+            "title": "Project Path",
+            "description": "Путь проекта GitLab в группе проекта 1С."
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch",
+            "description": "Ветка переноса."
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind",
+            "description": "Источник версий: `designer`, `tool1cd`, `files`."
+          },
+          "storage_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Id",
+            "description": "Хранилище."
+          },
+          "storage_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Name",
+            "description": "Имя хранилища конфигурации в хранилище."
+          },
+          "repository_addresses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Repository Addresses",
+            "description": "Полные адреса хранилища конфигурации в порядке попыток."
+          },
+          "repository_user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository User",
+            "description": "Пользователь хранилища."
+          },
+          "repository_password_set": {
+            "type": "boolean",
+            "title": "Repository Password Set",
+            "description": "Задан ли пароль хранилища."
+          },
+          "service_infobase_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Infobase Id",
+            "description": "Служебная база конфигуратора."
+          },
+          "drop_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop File",
+            "description": "Имя файла в каталоге проекта 1С."
+          },
+          "platform_version": {
+            "type": "string",
+            "title": "Platform Version",
+            "description": "Версия платформы 1С."
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Часовой пояс времени версий."
+          },
+          "start_version": {
+            "type": "integer",
+            "title": "Start Version",
+            "description": "Начальная версия."
+          },
+          "poll_interval_minutes": {
+            "type": "integer",
+            "title": "Poll Interval Minutes",
+            "description": "Интервал опроса, мин."
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Включено ли хранилище."
+          },
+          "state": {
+            "$ref": "#/components/schemas/RepositoryState",
+            "description": "Обнаруженная, закоммиченная и опубликованная версии."
+          },
+          "history_conflict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryConflictOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ветка GitLab с историей, которую перенос не может продолжить; перенос ждёт подтверждения\n(`accept-history`)."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "base_id",
+          "name",
+          "repo_key",
+          "kind",
+          "extension_name",
+          "project_path",
+          "branch",
+          "source_kind",
+          "storage_id",
+          "storage_name",
+          "repository_addresses",
+          "repository_user",
+          "repository_password_set",
+          "service_infobase_id",
+          "drop_file",
+          "platform_version",
+          "timezone",
+          "start_version",
+          "poll_interval_minutes",
+          "active",
+          "state",
+          "history_conflict",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RepositoryOut"
+      },
+      "RepositoryState": {
+        "properties": {
+          "discovered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discovered",
+            "description": "Последняя обнаруженная версия хранилища."
+          },
+          "committed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed",
+            "description": "Последняя закоммиченная версия."
+          },
+          "pushed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pushed",
+            "description": "Последняя опубликованная в GitLab версия."
+          }
+        },
+        "type": "object",
+        "title": "RepositoryState",
+        "description": "Ход переноса хранилища конфигурации."
+      },
+      "ServiceInfobaseCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Название служебной базы."
+          },
+          "connection": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Connection",
+            "description": "`srv:<сервер>\\<база>` — серверная база, иначе путь к каталогу файловой базы на машине worker."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Пользователь служебной базы; пусто — без аутентификации."
+          },
+          "license_source_id": {
+            "type": "integer",
+            "title": "License Source Id",
+            "description": "Источник лицензий конфигуратора."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "description": "Примечание.",
+            "default": ""
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Пароль пользователя служебной базы. Только принимается; пустая строка или `null` удаляет."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "connection",
+          "license_source_id"
+        ],
+        "title": "ServiceInfobaseCreate"
+      },
+      "ServiceInfobaseCreatePatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Название служебной базы."
+          },
+          "connection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection",
+            "description": "`srv:<сервер>\\<база>` — серверная база, иначе путь к каталогу файловой базы на машине worker."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Пользователь служебной базы; пусто — без аутентификации."
+          },
+          "license_source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Source Id",
+            "description": "Источник лицензий конфигуратора."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Примечание."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Пароль пользователя служебной базы. Только принимается; пустая строка или `null` удаляет."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ServiceInfobaseCreatePatch"
+      },
+      "ServiceInfobaseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор служебной базы."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Название."
+          },
+          "connection": {
+            "type": "string",
+            "title": "Connection",
+            "description": "Строка подключения."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "Пользователь."
+          },
+          "password_set": {
+            "type": "boolean",
+            "title": "Password Set",
+            "description": "Задан ли пароль."
+          },
+          "license_source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Source Id",
+            "description": "Источник лицензий."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Примечание."
+          },
+          "repositories": {
+            "type": "integer",
+            "title": "Repositories",
+            "description": "Сколько хранилищ конфигурации используют базу."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "connection",
+          "user",
+          "password_set",
+          "license_source_id",
+          "description",
+          "repositories",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ServiceInfobaseOut"
+      },
+      "ServiceSettingsIn": {
+        "properties": {
+          "own_vendor_name": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Own Vendor Name",
+            "description": "Название своей организации: её поставки получают вид `own`.",
+            "default": ""
+          },
+          "ui_timezone": {
+            "type": "string",
+            "title": "Ui Timezone",
+            "description": "Часовой пояс времени в веб-интерфейсе.",
+            "default": "Europe/Moscow"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ServiceSettingsIn",
+        "description": "Настройки сервиса."
+      },
+      "ServiceSettingsOut": {
+        "properties": {
+          "own_vendor_name": {
+            "type": "string",
+            "title": "Own Vendor Name",
+            "description": "Название своей организации."
+          },
+          "ui_timezone": {
+            "type": "string",
+            "title": "Ui Timezone",
+            "description": "Часовой пояс веб-интерфейса.",
+            "default": "Europe/Moscow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "own_vendor_name"
+        ],
+        "title": "ServiceSettingsOut"
+      },
+      "StorageIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Название хранилища."
+          },
+          "platform_version": {
+            "type": "string",
+            "title": "Platform Version",
+            "description": "Версия платформы 1С хранилища."
+          },
+          "tcp_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tcp Address",
+            "description": "Адрес сервера хранилищ по TCP, например `tcp://server`."
+          },
+          "http_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Address",
+            "description": "Адрес хранилища по HTTP(S), например `http://server/repo/repository.1ccr`."
+          },
+          "file_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Address",
+            "description": "Каталог хранилищ конфигураций на машине worker; нужен для источника tool1cd."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "description": "Примечание.",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "platform_version"
+        ],
+        "title": "StorageIn",
+        "description": "Хранилище — сервер или каталог хранилищ конфигураций; нужен хотя бы один адрес."
+      },
+      "StorageOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор хранилища."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Название."
+          },
+          "platform_version": {
+            "type": "string",
+            "title": "Platform Version",
+            "description": "Версия платформы 1С."
+          },
+          "tcp_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tcp Address",
+            "description": "Адрес по TCP."
+          },
+          "http_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Address",
+            "description": "Адрес по HTTP(S)."
+          },
+          "file_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Address",
+            "description": "Каталог хранилищ."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Примечание."
+          },
+          "repositories": {
+            "type": "integer",
+            "title": "Repositories",
+            "description": "Сколько хранилищ конфигурации ссылаются на хранилище."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Время создания (UTC)."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Время последнего изменения (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "platform_version",
+          "tcp_address",
+          "http_address",
+          "file_address",
+          "description",
+          "repositories",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "StorageOut"
+      },
+      "StoragePatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Название хранилища."
+          },
+          "platform_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Version",
+            "description": "Версия платформы 1С хранилища."
+          },
+          "tcp_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tcp Address",
+            "description": "Адрес сервера хранилищ по TCP, например `tcp://server`."
+          },
+          "http_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Address",
+            "description": "Адрес хранилища по HTTP(S), например `http://server/repo/repository.1ccr`."
+          },
+          "file_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Address",
+            "description": "Каталог хранилищ конфигураций на машине worker; нужен для источника tool1cd."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Примечание."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StoragePatch"
+      },
+      "SyncOut": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id",
+            "description": "Задание."
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created",
+            "description": "Создано новое задание; `false` — у хранилища уже есть задание в очереди или в работе."
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "created"
+        ],
+        "title": "SyncOut",
+        "description": "Поставленное задание."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VendorIn": {
+        "properties": {
+          "vendor_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Vendor Name",
+            "description": "Поставщик, как в `Ext/ParentConfigurations.bin`, например `Фирма \"1С\"`."
+          },
+          "config_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Config Name",
+            "description": "Название конфигурации поставщика."
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "typical",
+                  "industry",
+                  "own",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind",
+            "description": "Вид слоя: `typical` — типовая, `industry` — отраслевая, `own` — своя поставка, `other` — прочее; не\nзадан — по поставщику."
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Имя ветки поставщика `vendor/<slug>`: латиница в нижнем регистре, цифры, `. _ - /`; не задано — по\nназваниям."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vendor_name",
+          "config_name"
+        ],
+        "title": "VendorIn",
+        "description": "Конфигурация поставщика."
+      },
+      "VendorOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Идентификатор."
+          },
+          "vendor_name": {
+            "type": "string",
+            "title": "Vendor Name",
+            "description": "Поставщик."
+          },
+          "config_name": {
+            "type": "string",
+            "title": "Config Name",
+            "description": "Конфигурация поставщика."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Вид слоя: `typical`, `industry`, `own`, `other`."
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug",
+            "description": "Часть имени ветки."
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch",
+            "description": "Ветка поставщика."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "vendor_name",
+          "config_name",
+          "kind",
+          "slug",
+          "branch"
+        ],
+        "title": "VendorOut"
+      },
+      "VendorPatch": {
+        "properties": {
+          "vendor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor Name",
+            "description": "Поставщик, как в `Ext/ParentConfigurations.bin`, например `Фирма \"1С\"`."
+          },
+          "config_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Name",
+            "description": "Название конфигурации поставщика."
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "typical",
+                  "industry",
+                  "own",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind",
+            "description": "Вид слоя: `typical` — типовая, `industry` — отраслевая, `own` — своя поставка, `other` — прочее; не\nзадан — по поставщику."
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Имя ветки поставщика `vendor/<slug>`: латиница в нижнем регистре, цифры, `. _ - /`; не задано — по\nназваниям."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VendorPatch"
+      },
+      "VersionOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number",
+            "description": "Номер версии хранилища."
+          },
+          "author_login": {
+            "type": "string",
+            "title": "Author Login",
+            "description": "Пользователь хранилища, поместивший версию."
+          },
+          "stored_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Stored At",
+            "description": "Время версии в хранилище (в часовом поясе хранилища)."
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment",
+            "description": "Комментарий версии."
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Метка версии."
+          },
+          "discovered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Discovered At",
+            "description": "Когда версия обнаружена (UTC)."
+          },
+          "commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Sha",
+            "description": "Коммит версии."
+          },
+          "committed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed At",
+            "description": "Когда создан коммит (UTC)."
+          },
+          "pushed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pushed At",
+            "description": "Когда опубликован (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "author_login",
+          "stored_at",
+          "comment",
+          "label",
+          "discovered_at",
+          "commit_sha",
+          "committed_at",
+          "pushed_at"
+        ],
+        "title": "VersionOut",
+        "description": "Версия хранилища конфигурации и её перенос."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "service",
+      "description": "Текущий пользователь и состояние сервиса: worker, задания.",
+      "x-displayName": "Сервис"
+    },
+    {
+      "name": "gitlab",
+      "description": "Подключения GitLab: адрес, токен, корневая группа, коммиттер, сертификаты.",
+      "x-displayName": "Подключения GitLab"
+    },
+    {
+      "name": "licenses",
+      "description": "Источники лицензий 1С и число одновременных запусков конфигуратора.",
+      "x-displayName": "Источники лицензий"
+    },
+    {
+      "name": "platforms",
+      "description": "Версии платформы 1С; версии из GIT1C_PLATFORMS_DIR добавляются сами.",
+      "x-displayName": "Платформы 1С"
+    },
+    {
+      "name": "storages",
+      "description": "Хранилища — серверы и каталоги хранилищ конфигураций: версия платформы и адреса.",
+      "x-displayName": "Хранилища"
+    },
+    {
+      "name": "service-infobases",
+      "description": "Служебные базы конфигуратора: строка подключения, пользователь, источник лицензий.",
+      "x-displayName": "Служебные базы"
+    },
+    {
+      "name": "bases",
+      "description": "Проекты 1С — группы GitLab с репозиториями конфигурации и расширений.",
+      "x-displayName": "Проекты 1С"
+    },
+    {
+      "name": "repositories",
+      "description": "Хранилища конфигурации и их проекты GitLab: источник версий, опрос, версии.",
+      "x-displayName": "Хранилища конфигурации"
+    },
+    {
+      "name": "files",
+      "description": "Файлы cf и cfe: загрузка в проект 1С и файлы каталога GIT1C_DROP_DIR.",
+      "x-displayName": "Файлы cf и cfe"
+    },
+    {
+      "name": "vendors",
+      "description": "Конфигурации поставщиков и ветки vendor/<slug>.",
+      "x-displayName": "Поставщики"
+    },
+    {
+      "name": "authors",
+      "description": "Авторы коммитов: логин хранилища → имя и email.",
+      "x-displayName": "Авторы"
+    },
+    {
+      "name": "settings",
+      "description": "Настройки сервиса: название своей организации.",
+      "x-displayName": "Настройки"
+    },
+    {
+      "name": "jobs",
+      "description": "Задания очереди и их попытки; отмена задания.",
+      "x-displayName": "Задания"
+    }
+  ]
+}

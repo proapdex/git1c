@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkgit1c_docs)?self.webpackChunkgit1c_docs:self.webpackChunkgit1c_docs=[]).push([[2580],{2580(c,e,s){s.d(e,{createWardleyServices:()=>r.J});var r=s(120);s(184)}}]);

@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkgit1c_docs)?self.webpackChunkgit1c_docs:self.webpackChunkgit1c_docs=[]).push([[6236],{6236(c,e,s){s.d(e,{createCynefinServices:()=>r.t});var r=s(9760);s(184)}}]);
