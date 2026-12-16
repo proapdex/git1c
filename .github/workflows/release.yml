@@ -69,4 +69,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sh ci/notes.sh "${CI_COMMIT_TAG#v}"
-          gh release create "$CI_COMMIT_TAG" dist/* --verify-tag --title "$CI_COMMIT_TAG" --notes-file release-notes.md
+          # Latest — только у самой старшей версии. Повтор (Re-run) обновляет уже созданный релиз.
+          latest=false
+          [ "$(sh ci/is-latest.sh "${CI_COMMIT_TAG#v}")" = no ] || latest=true
+          if gh release view "$CI_COMMIT_TAG" > /dev/null 2>&1; then
+            gh release upload "$CI_COMMIT_TAG" dist/* --clobber
+            gh release edit "$CI_COMMIT_TAG" --title "$CI_COMMIT_TAG" --notes-file release-notes.md --latest="$latest"
+          else
+            gh release create "$CI_COMMIT_TAG" dist/* --verify-tag --title "$CI_COMMIT_TAG" \
+              --notes-file release-notes.md --latest="$latest"
+          fi
