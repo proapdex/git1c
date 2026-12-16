@@ -147,9 +147,14 @@ def test_export_writes_reference(tmp_path, schema):
     assert "| `push_too_large` |" in (out / "failures.md").read_text(encoding="utf-8")
     assert "## docs-export" in (out / "cli.md").read_text(encoding="utf-8")
     api = (out / "api.md").read_text(encoding="utf-8")
-    assert "### Отменить задание\n\n```\nPOST /api/v1/jobs/{job_id}/cancel\n```" in api
-    assert "[JobDetailOut](#jobdetailout)" in api and "\n### JobDetailOut\n" in api
-    assert "| `error_kind` | `string` или `null` | нет | Вид последней ошибки" in api
+    assert api.split("---\n", 2)[2].startswith("\nimport spec from './openapi.json';\n\nREST API ")
+    used = {op["tags"][0] for ops in schema["paths"].values() for op in ops.values()}
+    tags = [t["name"] for t in schema["tags"] if t["name"] in used]
+    assert re.findall(r'<OpenApi spec=\{spec\} tag="([^"]+)" />', api) == tags
+    for tag in schema["tags"]:
+        if tag["name"] in used:
+            assert f"\n## {docs.text(tag['x-displayName'])}\n\n{docs.text(tag['description'])}\n" in api
+    assert api.endswith("\n## Схемы\n\n<OpenApiSchemas spec={spec} />\n")
 
     # Повторный экспорт той же версии не меняет файлы.
     before = {p.name: p.read_bytes() for p in out.iterdir()}

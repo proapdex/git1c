@@ -11,7 +11,7 @@ body:
     attributes:
       label: Версия git1c
       description: Подвал веб-интерфейса, файл VERSION архива развёртывания или `git1c --version`
-      placeholder: 0.8.3
+      placeholder: 0.8.4
     validations:
       required: true
   - type: dropdown

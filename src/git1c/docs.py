@@ -3,7 +3,8 @@
 Справка формируется из кода, чтобы не отставать от него: переменные окружения — из модели
 ``Settings``, REST API — из OpenAPI, виды сбоев — из ``failures.KINDS``, команды — из разбора
 аргументов CLI, изменения — из раздела текущей версии ``CHANGELOG.md``. Страницы — Markdown
-для Docusaurus (MDX): фигурные и угловые скобки вне кода экранируются. Вывод не зависит от
+для Docusaurus (MDX): фигурные и угловые скобки вне кода экранируются; REST API рисуют
+компоненты пресета документации из ``openapi.json``. Вывод не зависит от
 времени и окружения, поэтому повторный экспорт той же версии не меняет файлы.
 """
 
@@ -30,15 +31,6 @@ EXTRA_VARIABLES = [
         "worker создаёт сам и при запуске удаляет из него остатки старше суток.",
     ),
 ]
-
-RESPONSES = {
-    "200": "успешно",
-    "201": "создано",
-    "202": "принято, задание поставлено в очередь",
-    "204": "удалено, ответ без тела",
-    "422": "ошибка в данных запроса",
-}
-PARAM_PLACES = {"path": "путь", "query": "запрос", "header": "заголовок", "cookie": "cookie"}
 
 
 def export(out: Path, changelog: Path = Path("CHANGELOG.md"), version: str = __version__) -> list[Path]:
@@ -235,106 +227,26 @@ def openapi_schema() -> dict:
 
 
 def api_page(schema: dict) -> str:
-    tags = schema.get("tags", [])
-    by_tag: dict[str, list[tuple[str, str, dict]]] = {t["name"]: [] for t in tags}
-    for path, ops in schema["paths"].items():
-        for method, op in ops.items():
-            by_tag.setdefault(op["tags"][0], []).append((method.upper(), path, op))
-    described = {t["name"]: t.get("description", "") for t in tags}
-    titles = {t["name"]: t.get("x-displayName", t["name"]) for t in tags}
+    """Справка REST API: компоненты ``<OpenApi>`` и ``<OpenApiSchemas>`` пресета документации
+    (вид Swagger UI) рисуют операции и схемы из ``openapi.json`` рядом со страницей. Якорь схемы —
+    её имя в нижнем регистре, операции — ``op-<operationId>``."""
+    used = {op["tags"][0] for ops in schema["paths"].values() for op in ops.values()}
     parts = [
         _front("REST API", 4, "REST API git1c"),
+        "import spec from './openapi.json';\n\n",
         "REST API `/api/v1/…` принимает и возвращает JSON. Доступ — Basic (пользователь git1c) "
         "или токен `Authorization: Bearer` с правом `api` (раздел «Настройки → Токены API»). "
         "На работающем сервисе описание открывается по адресу "
         "`/api/docs`; схема OpenAPI этой версии — [openapi.json](./openapi.json).\n\n",
     ]
-    for tag, ops in by_tag.items():
-        parts.append(f"## {text(titles.get(tag, tag))}\n\n{text(described.get(tag, ''))}\n\n")
-        for method, path, op in ops:
-            parts.append(_operation(method, path, op))
-    parts.append("## Схемы\n\n")
-    for name, model in schema.get("components", {}).get("schemas", {}).items():
-        parts.append(_schema(name, model))
+    for tag in schema.get("tags", []):
+        if tag["name"] not in used:
+            continue
+        title = text(tag.get("x-displayName", tag["name"]))
+        parts.append(f"## {title}\n\n{text(tag.get('description', ''))}\n\n")
+        parts.append(f"<OpenApi spec={{spec}} tag={json.dumps(tag['name'])} />\n\n")
+    parts.append("## Схемы\n\n<OpenApiSchemas spec={spec} />\n")
     return "".join(parts)
-
-
-def _operation(method: str, path: str, op: dict) -> str:
-    out = [f"### {text(op.get('summary', ''))}\n\n", f"```\n{method} {path}\n```\n\n"]
-    if op.get("description"):
-        out.append(text(op["description"]) + "\n\n")
-    params = op.get("parameters", [])
-    if params:
-        rows = [
-            [
-                code(p["name"]),
-                PARAM_PLACES.get(p["in"], p["in"]),
-                _type(p.get("schema", {})),
-                "да" if p.get("required") else "нет",
-                cell(p.get("description", "")),
-            ]
-            for p in params
-        ]
-        out.append(table(["Параметр", "Где", "Тип", "Обязательный", "Описание"], rows) + "\n")
-    body = op.get("requestBody")
-    if body:
-        for media, content in body.get("content", {}).items():
-            out.append(f"Тело запроса ({code(media)}): {_type(content.get('schema', {}))}.\n\n")
-    rows = []
-    for status, resp in op.get("responses", {}).items():
-        schemas = [c.get("schema", {}) for c in resp.get("content", {}).values()]
-        rows.append([code(status), RESPONSES.get(status, ""), _type(schemas[0]) if schemas else "—"])
-    out.append(table(["Код", "Ответ", "Тело"], rows) + "\n")
-    return "".join(out)
-
-
-def _schema(name: str, model: dict) -> str:
-    out = [f"### {text(name)}\n\n"]
-    if model.get("description"):
-        out.append(text(model["description"]) + "\n\n")
-    props = model.get("properties", {})
-    if props:
-        required = set(model.get("required", []))
-        header = ["Поле", "Тип", "Обязательное"]
-        rows = [[code(f), _type(p), "да" if f in required else "нет"] for f, p in props.items()]
-        if any(p.get("description") for p in props.values()):
-            header.append("Описание")
-            for row, prop in zip(rows, props.values(), strict=True):
-                row.append(cell(prop.get("description", "")))
-        out.append(table(header, rows) + "\n")
-    elif model.get("enum"):
-        out.append("Значения: " + ", ".join(code(str(v)) for v in model["enum"]) + ".\n\n")
-    return "".join(out)
-
-
-def _anchor(name: str) -> str:
-    """Якорь заголовка схемы, как его строит Docusaurus (github-slugger): имена схем состоят из
-    латиницы, цифр и подчёркиваний, поэтому якорь — имя в нижнем регистре."""
-    return name.lower()
-
-
-def _type(s: dict) -> str:
-    if "$ref" in s:
-        name = s["$ref"].rsplit("/", 1)[-1]
-        return f"[{name}](#{_anchor(name)})"
-    if "anyOf" in s or "oneOf" in s:
-        variants = [_type(v) for v in s.get("anyOf", s.get("oneOf", []))]
-        return " или ".join(dict.fromkeys(variants))
-    if "allOf" in s and len(s["allOf"]) == 1:
-        return _type(s["allOf"][0])
-    if "enum" in s:
-        return " или ".join(code(json.dumps(v, ensure_ascii=False)) for v in s["enum"])
-    kind = s.get("type")
-    if kind == "array":
-        return "список " + _type(s.get("items", {}))
-    if kind == "null":
-        return code("null")
-    if kind == "object":
-        return "объект"
-    if kind:
-        fmt = s.get("format")
-        return code(f"{kind} ({fmt})" if fmt else kind)
-    return "любой"
 
 
 def failures_page() -> str:
