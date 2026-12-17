@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "git1c",
-    "version": "0.8.4"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/me": {
