@@ -74,7 +74,7 @@ def _database(engine: Engine, checks: list[Check]) -> list | None:
                 id=r.id,
                 name=r.name,
                 source_kind=r.source_kind,
-                # Версия хранилища (конфигуратор, tool1cd) или своя (файлы), ADR 0011.
+                # Версия хранилища (конфигуратор, tool1cd) или своя (файлы).
                 platform_version=r.platform_version,
                 depot_path=r.depot_path,
                 infobase_name=r.service_infobase.name if r.service_infobase else None,

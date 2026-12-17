@@ -1,4 +1,4 @@
-"""Источник «каталог файлов cf и cfe» (ADR 0006)."""
+"""Источник «каталог файлов cf и cfe»."""
 
 import datetime as dt
 import json

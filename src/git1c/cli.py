@@ -1,7 +1,7 @@
 """Командная строка git1c.
 
-Перенос одного хранилища по файлу настроек (этап 0): ``sync``, ``history``.
-Сервис (ADR 0003): ``api``, ``worker``, ``migrate``, ``create-user``, ``backup``;
+Перенос одного хранилища по файлу настроек: ``sync``, ``history``.
+Сервис: ``api``, ``worker``, ``migrate``, ``create-user``, ``set-password``, ``backup``;
 настройки сервиса — переменные окружения ``GIT1C_*`` (см. git1c.settings).
 """
 
@@ -224,6 +224,37 @@ def _cmd_create_user(args) -> int:
     return 0
 
 
+def _cmd_set_password(args) -> int:
+    """Новый пароль пользователя, например когда войти в интерфейс некому. Пользователь
+    разблокируется: команда — способ вернуть доступ к сервису."""
+    from sqlalchemy import select
+
+    from .db import create_db_engine, session_factory
+    from .db.models import User
+    from .web import auth
+
+    engine = create_db_engine(_service_settings())
+    _require_schema(engine)
+    with session_factory(engine)() as db:
+        user = db.scalar(select(User).where(User.username == args.username))
+        if user is None:
+            raise Git1cError(f"пользователя {args.username} нет")
+        password = getpass.getpass("Новый пароль: ")
+        if password != getpass.getpass("Новый пароль ещё раз: "):
+            raise Git1cError("пароли не совпадают")
+        try:
+            auth.set_password(user, password)
+        except ValueError as e:
+            raise Git1cError(str(e)) from None
+        unblocked = not user.is_active
+        user.is_active = True
+        db.commit()
+    log.info(
+        "пароль пользователя %s изменён%s", args.username, ", пользователь разблокирован" if unblocked else ""
+    )
+    return 0
+
+
 def _cmd_backup(args) -> int:
     from .db import create_db_engine
     from .db.backup import backup_sqlite
@@ -283,7 +314,7 @@ def _cmd_rotate_key(_args) -> int:
 
 
 def _cmd_build_base(args) -> int:
-    """Сборка базы в задании CI проекта build (ADR 0005)."""
+    """Сборка базы в задании CI проекта build."""
     import os
 
     from .build import build_base
@@ -346,6 +377,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("create-user", help="создать пользователя (пароль запрашивается)")
     p.add_argument("username", help="имя пользователя")
     p.set_defaults(func=_cmd_create_user)
+    p = sub.add_parser(
+        "set-password", help="задать пользователю новый пароль и разблокировать его (пароль запрашивается)"
+    )
+    p.add_argument("username", help="имя пользователя")
+    p.set_defaults(func=_cmd_set_password)
     p = sub.add_parser("gen-secrets", help="создать недостающие файлы секретов в каталоге")
     p.add_argument("--dir", type=Path, default=Path("secrets"), help="каталог файлов секретов")
     p.set_defaults(func=_cmd_gen_secrets)

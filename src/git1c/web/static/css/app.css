@@ -92,6 +92,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .topbar-spacer { flex: 1; }
 .topbar .user { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: 14px; }
 .topbar .user .icon { color: var(--icon); }
+.topbar a.user { text-decoration: none; }
+.topbar a.user:hover, .topbar a.user:focus-visible { color: var(--text); }
 .btn.menu-toggle { display: none; }
 .theme-toggle .icon { display: none; }
 :root:not([data-theme]) .theme-toggle .theme-system,

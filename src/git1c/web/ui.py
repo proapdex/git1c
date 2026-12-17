@@ -1,4 +1,4 @@
-"""Веб-интерфейс администратора: страницы и формы (этап 6).
+"""Веб-интерфейс администратора: страницы и формы.
 
 Серверная отрисовка (Jinja2) с частичным обновлением через htmx. Все изменения — POST
 с CSRF-токеном; операции и проверки — общие с REST API (:mod:`.service`).
@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Annotated, Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import FastAPI, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -75,6 +75,7 @@ SETTINGS_TABS = [
     ("vendors", "/settings/vendors", "Поставщики"),
     ("authors", "/settings/authors", "Авторы"),
     ("params", "/settings/params", "Параметры"),
+    ("users", "/settings/users", "Пользователи"),
     ("tokens", "/settings/tokens", "Токены API"),
 ]
 
@@ -85,8 +86,15 @@ class Redirect(Exception):
 
 
 def _safe_next(url: str | None) -> str:
-    """Адрес возврата после входа: только путь этого сервиса."""
-    if not url or not url.startswith("/") or url.startswith("//") or "\\" in url:
+    """Адрес возврата после входа: только путь этого сервиса.
+
+    Отклоняются схема и хост, ``//`` в начале, обратная косая черта и управляющие символы:
+    браузеры вырезают табуляцию и переводы строк, и ``/<TAB>/host`` превращается в ``//host``.
+    """
+    if not url or not url.startswith("/") or "\\" in url or any(ord(c) < 32 or ord(c) == 127 for c in url):
+        return "/"
+    parts = urlsplit(url)
+    if parts.scheme or parts.netloc or url.startswith("//"):
         return "/"
     return url
 
@@ -707,7 +715,7 @@ def install(app: FastAPI, settings: Settings, svc: Service) -> None:
         csrf: Annotated[str, Form()],
     ):
         auth.check_csrf(request, csrf)
-        # Первый пользователь создаётся формой без дополнительной проверки (решение PO, ADR 0003).
+        # Первый пользователь создаётся формой без дополнительной проверки.
         if auth.users_exist(db):
             return back("/login")
         if password != password2:
@@ -951,7 +959,7 @@ def install(app: FastAPI, settings: Settings, svc: Service) -> None:
             else [],
         )
 
-    # --- загрузка cf и cfe в проект 1С (ADR 0006) ---
+    # --- загрузка cf и cfe в проект 1С ---
 
     def upload_form(db: Session, base: Base1c) -> FormSpec:
         extensions = [
@@ -2100,7 +2108,7 @@ def install(app: FastAPI, settings: Settings, svc: Service) -> None:
         flash(request, "success", f"Источник «{name}» удалён")
         return back("/settings/licenses")
 
-    # --- настройки: служебные базы (ADR 0008) ---
+    # --- настройки: служебные базы ---
 
     def infobase_page(
         request: Request,
@@ -2280,6 +2288,184 @@ def install(app: FastAPI, settings: Settings, svc: Service) -> None:
             settings=settings,
         ),
     )
+
+    # --- настройки: пользователи ---
+
+    def _users(db: Session) -> list[User]:
+        return list(db.scalars(select(User).order_by(User.username)))
+
+    def users_render(request: Request, user: User, db: Session, status_code: int = 200, **ctx: Any):
+        return settings_render(
+            request,
+            user,
+            "users",
+            "settings_users.html",
+            status_code=status_code,
+            users=_users(db),
+            min_password=auth.MIN_PASSWORD,
+            **ctx,
+        )
+
+    @app.get("/settings/users", response_class=HTMLResponse, include_in_schema=False)
+    def users_page(request: Request, db: Db):
+        user = require_user(request, db)
+        return users_render(request, user, db)
+
+    @app.post("/settings/users", response_class=HTMLResponse, include_in_schema=False)
+    async def user_create(request: Request, db: Db):
+        user = require_user(request, db)
+        form = await request.form()
+        auth.check_csrf(request, form.get("csrf"))
+        username = str(form.get("username", "")).strip()
+        password, password2 = str(form.get("password", "")), str(form.get("password2", ""))
+        errors = {}
+        if password != password2:
+            errors["password2"] = "Пароли не совпадают: введите пароль ещё раз"
+        else:
+            try:
+                auth.create_user(db, username, password)
+            except ValueError as e:
+                errors["password" if "пароль" in str(e) else "username"] = forms._cap(str(e))
+        if errors:
+            db.rollback()
+            return users_render(request, user, db, status_code=422, errors=errors, username=username)
+        log.info("пользователь %s создал пользователя %s", user.username, username)
+        flash(request, "success", f"Пользователь «{username}» создан")
+        return back("/settings/users")
+
+    def password_page(
+        request: Request, user: User, target: User, status_code: int = 200, errors: dict | None = None
+    ) -> HTMLResponse:
+        own = target.id == user.id
+        heading = "Смена пароля" if own else f"Новый пароль для «{target.username}»"
+        return render(
+            request,
+            "user_password.html",
+            user=user,
+            section="settings",
+            status_code=status_code,
+            title=[heading],
+            heading=heading,
+            own=own,
+            target=target,
+            errors=errors or {},
+            min_password=auth.MIN_PASSWORD,
+            action="/account/password" if own else f"/settings/users/{target.id}/password",
+            cancel="/" if own else "/settings/users",
+            breadcrumbs=[(None, heading)]
+            if own
+            else [("/settings", "Настройки"), ("/settings/users", "Пользователи"), (None, heading)],
+        )
+
+    async def password_submit(request: Request, db: Session, user: User, target: User) -> Response:
+        form = await request.form()
+        auth.check_csrf(request, form.get("csrf"))
+        own = target.id == user.id
+        password, password2 = str(form.get("password", "")), str(form.get("password2", ""))
+        errors = {}
+        if own and auth.check_password(db, user.username, str(form.get("current", ""))) is None:
+            errors["current"] = "Неверный текущий пароль"
+        elif password != password2:
+            errors["password2"] = "Пароли не совпадают: введите пароль ещё раз"
+        else:
+            try:
+                auth.set_password(target, password)
+            except ValueError as e:
+                errors["password"] = forms._cap(str(e))
+        if errors:
+            db.rollback()
+            return password_page(request, user, target, status_code=422, errors=errors)
+        if own:
+            auth.renew_session(request, user)
+            log.info("пользователь %s сменил пароль", user.username)
+            flash(request, "success", "Пароль изменён. Другие сеансы входа завершены.")
+            return back("/")
+        log.info("пользователь %s задал новый пароль пользователю %s", user.username, target.username)
+        flash(
+            request,
+            "success",
+            f"Пароль пользователя «{target.username}» изменён. Его сеансы входа завершены.",
+        )
+        return back("/settings/users")
+
+    @app.get("/account/password", response_class=HTMLResponse, include_in_schema=False)
+    def own_password_form(request: Request, db: Db):
+        user = require_user(request, db)
+        return password_page(request, user, user)
+
+    @app.post("/account/password", response_class=HTMLResponse, include_in_schema=False)
+    async def own_password(request: Request, db: Db):
+        user = require_user(request, db)
+        return await password_submit(request, db, user, user)
+
+    @app.get("/settings/users/{user_id}/password", response_class=HTMLResponse, include_in_schema=False)
+    def user_password_form(request: Request, db: Db, user_id: int):
+        user = require_user(request, db)
+        target = _get(db, User, user_id)
+        if target.id == user.id:
+            return back("/account/password")
+        return password_page(request, user, target)
+
+    @app.post("/settings/users/{user_id}/password", response_class=HTMLResponse, include_in_schema=False)
+    async def user_password(request: Request, db: Db, user_id: int):
+        user = require_user(request, db)
+        target = _get(db, User, user_id)
+        if target.id == user.id:
+            return back("/account/password")
+        return await password_submit(request, db, user, target)
+
+    @app.get("/settings/users/{user_id}/{action}", response_class=HTMLResponse, include_in_schema=False)
+    def user_block_confirm(request: Request, db: Db, user_id: int, action: str):
+        user = require_user(request, db)
+        target = _get(db, User, user_id)
+        if action not in ("block", "unblock"):
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        block = action == "block"
+        return render(
+            request,
+            "confirm.html",
+            user=user,
+            section="settings",
+            title=["Блокировка" if block else "Разблокировка", target.username],
+            heading=f"Заблокировать «{target.username}»?"
+            if block
+            else f"Разблокировать «{target.username}»?",
+            text="Пользователь не сможет войти, его сеансы входа и токены API перестанут действовать. "
+            "Разблокировка вернёт доступ с прежним паролем и токенами."
+            if block
+            else "Пользователь снова сможет войти с прежним паролем, его токены API снова начнут "
+            "действовать.",
+            action=f"/settings/users/{target.id}/{action}",
+            button="Заблокировать" if block else "Разблокировать",
+            back_url="/settings/users",
+        )
+
+    @app.post("/settings/users/{user_id}/{action}", include_in_schema=False)
+    async def user_block(request: Request, db: Db, user_id: int, action: str):
+        user = require_user(request, db)
+        form = await request.form()
+        auth.check_csrf(request, form.get("csrf"))
+        target = _get(db, User, user_id)
+        if action not in ("block", "unblock"):
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        block = action == "block"
+        try:
+            auth.set_active(db, user, target, not block)
+        except ValueError as e:
+            flash(request, "error", forms._cap(str(e)) + ".")
+            return back("/settings/users")
+        log.info(
+            "пользователь %s %s пользователя %s",
+            user.username,
+            "заблокировал" if block else "разблокировал",
+            target.username,
+        )
+        flash(
+            request,
+            "success",
+            f"Пользователь «{target.username}» {'заблокирован' if block else 'разблокирован'}",
+        )
+        return back("/settings/users")
 
     # --- настройки: токены API ---
 

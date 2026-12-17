@@ -46,7 +46,7 @@ def schedule_due(engine: Engine, now: dt.datetime | None = None) -> list[int]:
     with engine.connect() as conn:
         repos = conn.execute(
             # Каталог файлов опрашивает сканер тома (git1c.drops), а не расписание.
-            # Источник лицензий — у служебной базы хранилища (ADR 0008).
+            # Источник лицензий — у служебной базы хранилища.
             select(r.c.id, r.c.source_kind, ib.c.license_source_id, r.c.poll_interval_minutes)
             .select_from(r.outerjoin(ib, r.c.service_infobase_id == ib.c.id))
             .where(r.c.active.is_(True), r.c.source_kind != "files")

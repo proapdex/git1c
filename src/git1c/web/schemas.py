@@ -149,7 +149,7 @@ class LicenseSourceOut(Out):
     """Время последнего изменения (UTC)."""
 
 
-# --- служебные базы (ADR 0008) ---
+# --- служебные базы ---
 
 
 def check_infobase_connection(value: str) -> str:
@@ -210,7 +210,7 @@ class ServiceInfobaseOut(Out):
     """Время последнего изменения (UTC)."""
 
 
-# --- платформы и хранилища (ADR 0011) ---
+# --- платформы и хранилища ---
 
 PlatformVersion = Annotated[str, AfterValidator(catalog.check_platform_version)]
 

@@ -174,7 +174,7 @@ def test_lost_workspace_is_rebuilt_from_remote(env):
 
 def test_deleted_remote_restarts_transfer(env):
     """Проект в GitLab удалили и создали заново пустым: перенос идёт с начала, а не считает
-    версии опубликованными по локальной копии (найдено на пилоте 0.4.0)."""
+    версии опубликованными по локальной копии."""
     tmp_path, remote, settings = env
     run_sync(tmp_path, remote, settings, FakeSource(TREES))
     shutil.rmtree(remote)
@@ -272,7 +272,7 @@ def test_slug():
     assert slug("") == "user"
 
 
-# --- метки и изменённые комментарии (ADR 0002) ---
+# --- метки и изменённые комментарии ---
 
 
 def remote_tags(remote):

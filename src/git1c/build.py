@@ -1,4 +1,4 @@
-"""Сборка базы из проектов группы GitLab (команда ``git1c build-base``, ADR 0005).
+"""Сборка базы из проектов группы GitLab (команда ``git1c build-base``).
 
 Выполняется в задании CI проекта ``build``:
 
@@ -131,7 +131,7 @@ def plan_members(git: Git, config_project: str, env: Mapping[str, str]) -> tuple
 
 
 def restore_vendors(git: Git, ibcmd, project: str, checkout: Path, work: Path) -> list[str]:
-    """Восстанавливает недостающие cf поставщиков из тегов выпусков (ADR 0007)."""
+    """Восстанавливает недостающие cf поставщиков из тегов выпусков."""
     src = checkout / "src"
     configs = vendors.read_parent_configurations(src)
     missing = [pc for pc in configs if not (src / vendors.PARENT_DIR / f"{pc.name}.cf").is_file()]
@@ -179,7 +179,7 @@ class Ibcmd:
         self.env = dict(env)
 
     def restore_vendor(self, xml_dir: Path, target: Path) -> None:
-        """cf поставщика из выгрузки его ветки (ADR 0007): отдельная служебная база."""
+        """cf поставщика из выгрузки его ветки: отдельная служебная база."""
         db = self.db.with_name(self.db.name + "-vendor")
         proc.run([self.program, "infobase", "create", *ibcmd_base(db)], env=self.env, timeout=3600)
         try:

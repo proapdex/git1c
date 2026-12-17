@@ -188,7 +188,7 @@ class Service:
         db.delete(row)
         flush(db)
 
-    # --- служебные базы (ADR 0008) ---
+    # --- служебные базы ---
 
     def infobase_save(self, db: Session, row: ServiceInfobase, changes: dict[str, Any]) -> ServiceInfobase:
         """Создание (``row.id is None``) или изменение. ``password`` в ``changes``: значение —
@@ -217,7 +217,7 @@ class Service:
         db.delete(row)
         flush(db)
 
-    # --- платформы и хранилища (ADR 0011) ---
+    # --- платформы и хранилища ---
 
     def platforms_sync(self, db: Session) -> None:
         """Версии из каталога платформ (``GIT1C_PLATFORMS_DIR``) — в справочник."""
@@ -336,7 +336,7 @@ class Service:
 
     def base_delete(self, db: Session, row: Base1c) -> None:
         """Удаляет проект 1С и его хранилища из сервиса. GitLab не меняется: при повторном
-        добавлении перенос продолжится в существующие проекты (ADR 0004, поправка 2026-12-04)."""
+        добавлении перенос продолжится в существующие проекты."""
         repos = list(db.scalars(select(Repository).where(Repository.base_id == row.id)))
         self._stop_jobs(db, [r.id for r in repos], base_id=row.id)
         for repo in repos:
@@ -590,7 +590,7 @@ class Service:
         flush(db)
         return self.settings_get(db)
 
-    # --- файлы cf и cfe проекта 1С (ADR 0006) ---
+    # --- файлы cf и cfe проекта 1С ---
 
     def project_drop_dir(self, db: Session, base: Base1c) -> str:
         """Каталог проекта 1С на томе файлов; если не задан — задаётся по названию проекта."""

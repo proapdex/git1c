@@ -169,7 +169,7 @@ class JobAttempt(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
-# --- справочники и настройки переноса (этап 2, ADR 0004) ---
+# --- справочники и настройки переноса ---
 
 
 class GitlabConnection(Base):
@@ -188,7 +188,7 @@ class GitlabConnection(Base):
     # Корневая группа: в ней группы проектов 1С и проект шаблонов CI. Обязательна в API;
     # пустая только у подключений, созданных до миграции 0009 без баз.
     root_group: Mapped[str | None] = mapped_column(String(255))
-    # Центральный проект шаблонов CI и ссылка на версию шаблона (ADR 0005).
+    # Центральный проект шаблонов CI и ссылка на версию шаблона.
     ci_template_project: Mapped[str | None] = mapped_column(String(255))
     ci_template_ref: Mapped[str] = mapped_column(String(255), default="main", server_default="main")
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
@@ -211,7 +211,7 @@ class LicenseSource(Base):
 
 
 class ServiceInfobase(Base):
-    """Служебная база 1С, через которую конфигуратор читает хранилища (ADR 0008).
+    """Служебная база 1С, через которую конфигуратор читает хранилища.
 
     Одна база обслуживает хранилища разных баз на той же версии платформы; запуски
     конфигуратора в ней worker выполняет по очереди. Лицензию даёт база, поэтому источник
@@ -235,7 +235,7 @@ class ServiceInfobase(Base):
 
 
 class Platform(Base):
-    """Версия платформы 1С (ADR 0011): ``Число.Число.Число.Число``."""
+    """Версия платформы 1С: ``Число.Число.Число.Число``."""
 
     __tablename__ = "platforms"
 
@@ -246,7 +246,7 @@ class Platform(Base):
 
 
 class Storage(Base):
-    """Хранилище — сервер или расположение хранилищ конфигураций (ADR 0011).
+    """Хранилище — сервер или расположение хранилищ конфигураций.
 
     От одного до трёх адресов: tcp, http(s) и каталог файлов. Перенос пробует их по
     порядку (``catalog.STORAGE_ADDRESS_KINDS``): если адрес недоступен — следующий.
@@ -290,9 +290,9 @@ class Base1c(Base):
     group_path: Mapped[str] = mapped_column(String(255))
     vendor_branches: Mapped[bool] = mapped_column(Boolean, default=True)
     snapshots: Mapped[bool] = mapped_column(Boolean, default=True)
-    # Проект сборки build в группе базы (ADR 0005).
+    # Проект сборки build в группе базы.
     build_project: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
-    # Каталог базы на томе файлов (ADR 0006), автор версий из файлов на томе, автоподтверждение.
+    # Каталог базы на томе файлов, автор версий из файлов на томе, автоподтверждение.
     drop_dir: Mapped[str | None] = mapped_column(String(255), unique=True)
     drop_author: Mapped[str] = mapped_column(
         String(255), default="Загрузка файлов", server_default="Загрузка файлов"
@@ -327,12 +327,12 @@ class Repository(Base):
     branch: Mapped[str] = mapped_column(String(255), default="master")
     # tool1cd, designer, files
     source_kind: Mapped[str] = mapped_column(String(16))
-    # Хранилище конфигурации (ADR 0011): хранилище из справочника и имя в нём.
+    # Хранилище конфигурации: хранилище из справочника и имя в нём.
     storage_id: Mapped[int | None] = mapped_column(ForeignKey("storages.id"))
     storage_name: Mapped[str | None] = mapped_column(String(255))
     repository_user: Mapped[str | None] = mapped_column(String(255))
     repository_password_enc: Mapped[str | None] = mapped_column(Text)
-    # Служебная база источника «конфигуратор» (ADR 0008).
+    # Служебная база источника «конфигуратор».
     service_infobase_id: Mapped[int | None] = mapped_column(ForeignKey("service_infobases.id"))
     # Имя файла в каталоге базы для источника files.
     drop_file: Mapped[str | None] = mapped_column(String(255))
@@ -430,7 +430,7 @@ class Author(Base):
 
 
 class Vendor(Base):
-    """Конфигурация поставщика и вид её слоя (ADR 0004)."""
+    """Конфигурация поставщика и вид её слоя."""
 
     __tablename__ = "vendors"
     __table_args__ = (UniqueConstraint("vendor_name", "config_name"),)
@@ -454,7 +454,7 @@ class ServiceSetting(Base):
 
 
 class DropItem(Base):
-    """Файл в каталоге файлов: обнаружен, подтверждён, проигнорирован, пропал (ADR 0006)."""
+    """Файл в каталоге файлов: обнаружен, подтверждён, проигнорирован, пропал."""
 
     __tablename__ = "drop_items"
     __table_args__ = (UniqueConstraint("dir", "file"),)

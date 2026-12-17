@@ -29,7 +29,7 @@ def default_display_wrapper() -> list[str]:
 
 log = logging.getLogger(__name__)
 
-# Ошибки, при которых перенос пробует следующий адрес хранилища (ADR 0011). Неверный пароль
+# Ошибки, при которых перенос пробует следующий адрес хранилища. Неверный пароль
 # и зависание следующий адрес не пробуют: пароль общий, а зависание по каждому адресу
 # растянуло бы задание.
 NEXT_ADDRESS_KINDS = ("source_unavailable", "source_not_found")
@@ -108,7 +108,7 @@ class DesignerSource:
 
     def _run(self, command: list[str], *, repository: bool = True, watch: Sequence[Path] = ()) -> str:
         """Запуск конфигуратора; если хранилище недоступно или не найдено по адресу —
-        по следующему адресу хранилища (ADR 0011)."""
+        по следующему адресу хранилища."""
         if not repository:
             return self._run_once(command, repository=False, watch=watch)
         order = [self.repository, *(a for a in self.addresses if a != self.repository)]

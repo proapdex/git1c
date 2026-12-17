@@ -60,7 +60,7 @@ def cfg(settings, tools, tmp_path):
 
 
 def storage_row(db, version=VERSION, name="st", **addresses):
-    """Хранилище справочника (ADR 0011); по умолчанию — tcp://h и каталог /depot."""
+    """Хранилище справочника; по умолчанию — tcp://h и каталог /depot."""
     platform = db.query(Platform).filter_by(version=version).one_or_none() or Platform(version=version)
     addresses = addresses or {"tcp_address": "tcp://h", "file_address": "/depot"}
     row = Storage(name=name, platform=platform, description="", **addresses)
@@ -177,7 +177,7 @@ def test_build_plan_designer_decrypts_secrets(engine, cfg, tmp_path):
         plan = build_plan(db, db.get(Repository, repo_id), cfg)
     assert isinstance(plan.source, DesignerSource)
     assert plan.source.repository_password == "repo-pass"
-    # Адреса хранилища конфигурации по порядку попыток: tcp, затем каталог (ADR 0011).
+    # Адреса хранилища конфигурации по порядку попыток: tcp, затем каталог.
     assert plan.source.addresses == ["tcp://h/r", "/depot/r"]
     assert plan.source.display_wrapper == ["xvfb-run", "-a"]
 
@@ -283,7 +283,7 @@ def test_inactive_and_extension(engine, cfg, tmp_path):
         conn.execute(update(Repository.__table__).values(active=True, extension_name="Ext"))
     job2 = queue.enqueue(engine, "sync", {"repository_id": repo_id}, repository_id=repo_id)
     w.run_one()
-    # Хранилище расширения переносится так же (этап 4б).
+    # Хранилище расширения переносится так же.
     assert job_state(engine, job2) == "done"
 
 
@@ -307,7 +307,7 @@ def test_versions_published_earlier_count_as_started(engine, cfg, tmp_path):
 
 def test_recreated_gitlab_project_gets_full_history(engine, cfg, tmp_path):
     """Проект в GitLab удалили и создали заново: история переносится с начала, учёт версий
-    в базе следует за GitLab (найдено на пилоте 0.4.0)."""
+    в базе следует за GitLab."""
     repo_id, remote = add_repo(engine, cfg, tmp_path)
     w = worker(engine, cfg, FakeSource(TREES))
     queue.enqueue(engine, "sync", {"repository_id": repo_id}, repository_id=repo_id)

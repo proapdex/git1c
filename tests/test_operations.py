@@ -65,7 +65,7 @@ def test_single_executor_by_default(engine):
 
 def test_heartbeat_continues_during_long_job(engine):
     """Один исполнитель: пока идёт долгий перенос, worker продолжает отмечаться (проверка
-    здоровья контейнера и «Нет связи» в интерфейсе). Найдено на пилоте 0.3.0."""
+    здоровья контейнера и «Нет связи» в интерфейсе)."""
     w = WorkerService(engine, worker_id="w1", schedule=None, poll=0.05, heartbeat=0.05)
     release = threading.Event()
     w.handlers["sync"] = lambda ctx: release.wait(10)
@@ -275,7 +275,7 @@ def test_doctor_outdated_schema_and_missing_database(settings, raw_engine, tmp_p
 
 
 def test_schema_newer_than_code(settings, raw_engine):
-    """База обновлена более новой версией (пилот 0.5.0: api обновлён, worker остался из образа
+    """База обновлена более новой версией (api обновлён, worker остался из образа
     0.3.0): ошибка говорит обновить git1c, а не «выполните git1c migrate»."""
     from sqlalchemy import text
 

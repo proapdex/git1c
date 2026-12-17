@@ -30,7 +30,7 @@ class Version:
     comment: str
     labels: tuple[Label, ...] = ()
     platform: str = ""
-    # sha256 исходного файла для источника «каталог файлов» (ADR 0006).
+    # sha256 исходного файла для источника «каталог файлов».
     source_hash: str = ""
 
 

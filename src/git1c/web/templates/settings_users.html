@@ -1,0 +1,52 @@
+{% extends "_settings.html" %}
+{% import "_ui.html" as ui with context %}
+{% block settings %}
+{% set errors = errors or {} %}
+<p>Все пользователи равноправны. Заблокированный пользователь не может войти, его токены API не действуют.</p>
+<section class="card" aria-labelledby="h-new-user">
+  <h2 id="h-new-user">Новый пользователь</h2>
+  <form method="post" action="/settings/users" class="form" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for name, label, kind, help, ac in [
+        ("username", "Имя пользователя", "text", "До 64 символов.", "off"),
+        ("password", "Пароль", "password", "Не короче " ~ min_password ~ " символов. Сообщите его пользователю.", "new-password"),
+        ("password2", "Пароль ещё раз", "password", "", "new-password")] %}
+    <div class="field{{ ' has-error' if errors.get(name) }}">
+      <label for="f-{{ name }}">{{ label }}</label>
+      <input type="{{ kind }}" id="f-{{ name }}" name="{{ name }}" value="{{ (username or '') if name == 'username' else '' }}" maxlength="{{ 64 if name == 'username' else 256 }}" autocomplete="{{ ac }}"{% if errors.get(name) %} aria-invalid="true"{% endif %}{% if help or errors.get(name) %} aria-describedby="{% if help %}f-{{ name }}-help{% endif %}{% if errors.get(name) %} f-{{ name }}-error{% endif %}"{% endif %}>
+      {% if help %}<p class="help" id="f-{{ name }}-help">{{ help }}</p>{% endif %}
+      {% if errors.get(name) %}<p class="field-error" id="f-{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="form-actions"><button class="btn" type="submit">{{ ui.icon("plus") }}Создать пользователя</button></div>
+  </form>
+</section>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Пользователи">
+<table class="responsive">
+  <caption class="sr-only">Пользователи</caption>
+  <thead><tr><th scope="col">Имя</th><th scope="col">Состояние</th><th scope="col">Создан</th><th scope="col">Последний вход</th><th scope="col"><span class="sr-only">Действия</span></th></tr></thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td data-label="Имя">{{ u.username }}{% if u.id == user.id %} <span class="muted">(вы)</span>{% endif %}</td>
+      <td data-label="Состояние">
+        {% if u.is_active %}{{ ui.status({"key": "active", "label": "Активен", "tone": "success", "icon": "circle-check"}) }}
+        {% else %}{{ ui.status({"key": "blocked", "label": "Заблокирован", "tone": "disabled", "icon": "ban"}) }}{% endif %}
+      </td>
+      <td data-label="Создан">{{ u.created_at | local_time }}</td>
+      <td data-label="Последний вход">{{ u.last_login_at | local_time(relative=True) }}</td>
+      <td data-label="Действия" class="actions-cell">
+        {% if u.id == user.id %}
+        <a class="btn secondary small" href="/account/password">{{ ui.icon("key-round") }}Сменить пароль</a>
+        {% else %}
+        <a class="btn secondary small" href="/settings/users/{{ u.id }}/password">{{ ui.icon("key-round") }}Задать пароль</a>
+        {% if u.is_active %}{{ ui.action("", "Заблокировать", "ban", "danger-outline small", confirm_url="/settings/users/" ~ u.id ~ "/block") }}
+        {% else %}{{ ui.action("", "Разблокировать", "check", "secondary small", confirm_url="/settings/users/" ~ u.id ~ "/unblock") }}{% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

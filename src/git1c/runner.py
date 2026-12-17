@@ -79,7 +79,7 @@ class Plan:
     metadata: bool = True
     # Расширение из каталога файлов, ещё не опубликованное: имя уточняется по выгрузке.
     resolve_extension_name: bool = False
-    # Ветки поставщиков (ADR 0004, ADR 0007).
+    # Ветки поставщиков.
     vendors: VendorBranches | None = None
 
 
@@ -477,7 +477,7 @@ class SyncHandler:
             db.commit()
 
     def _resolve_extension_name(self, db: Session, repo: Repository, plan: Plan) -> Plan:
-        """Имя расширения и путь проекта — по внутреннему имени из выгрузки (ADR 0006).
+        """Имя расширения и путь проекта — по внутреннему имени из выгрузки.
 
         Выполняется до первой публикации: выгрузка файла во временный каталог.
         """

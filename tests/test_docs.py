@@ -1,4 +1,4 @@
-"""Справка для сайта документации (ADR 0012): полнота описаний в коде и ``git1c docs-export``."""
+"""Справка для сайта документации: полнота описаний в коде и ``git1c docs-export``."""
 
 import argparse
 import json
@@ -170,7 +170,7 @@ def test_export_without_version_section_writes_nothing(tmp_path):
     assert not out.exists()
 
 
-# --- Источник сайта docs/site (ADR 0012) ---
+# --- Источник сайта docs/site ---
 # В публичный выпуск docs/site не входит: без каталога проверки пропускаются.
 
 SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
@@ -180,7 +180,7 @@ SCREENS_DIR = SITE / "assets" / "screens"
 REFERENCE = {"index", "settings", "cli", "api", "failures", "changes"}
 # Сайт публичный: в адресах на страницах — только учебные домены и известные публичные сайты.
 PUBLIC_HOSTS = {"github.com", "semver.org", "developercert.org", "127.0.0.1", "localhost"}
-# Публичный адрес проекта (ADR 0009): во внешней документации — только он.
+# Публичный адрес проекта: во внешней документации — только он.
 PUBLIC_REPO = "https://github.com/proapdex/git1c"
 HOST = re.compile(r"\b(?:https?|tcp)://([^/\s:)`'\"]+)")
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
@@ -309,7 +309,12 @@ def test_site_has_only_public_hosts():
         if path.is_file() and path.suffix in {".md", ".json"}:
             hosts = set(HOST.findall(path.read_text(encoding="utf-8").lower()))
             bad = [
-                h for h in hosts if h not in PUBLIC_HOSTS and not h.endswith("example.com") and "<" not in h
+                h
+                for h in hosts
+                if h not in PUBLIC_HOSTS
+                and h != "example.com"
+                and not h.endswith(".example.com")
+                and "<" not in h
             ]
             assert not bad, f"{path.name}: {bad}"
 

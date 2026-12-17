@@ -123,7 +123,7 @@ def test_ensure_group_and_project():
 
 def test_project_path_of_deleted_project_is_free():
     """Удалённый проект GitLab переименовывает в ``<путь>-deleted-<id>`` и перенаправляет старый
-    путь: перенос не должен публиковать в удаляемый проект (найдено на пилоте 0.4.0)."""
+    путь: перенос не должен публиковать в удаляемый проект."""
     gl = FakeGitlab()
     old = gl.add_project("onec/config-deleted-12")
     gl.redirects["onec/config"] = old["id"]

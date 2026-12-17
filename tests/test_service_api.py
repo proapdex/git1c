@@ -1,4 +1,4 @@
-"""REST API настроек переноса (этап 2) на SQLite и PostgreSQL."""
+"""REST API настроек переноса на SQLite и PostgreSQL."""
 
 import datetime as dt
 import json

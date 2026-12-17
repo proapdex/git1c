@@ -12,6 +12,7 @@ from test_service_runner import storage_row
 from git1c.db.models import Base1c, GitlabConnection, Job, Repository, RepositoryVersion, Storage
 from git1c.web.app import create_app
 from git1c.web.forms import message
+from git1c.web.ui import _safe_next
 
 CSRF = re.compile(r'name="csrf" value="([^"]+)"')
 
@@ -71,6 +72,23 @@ def test_login_redirect_keeps_target(settings, engine):
         )
         assert r.headers["location"] == "/"
         assert c.get("/jobs", headers={"HX-Request": "true"}).status_code == 200
+
+
+def test_safe_next_only_local_paths():
+    for url in ["/repositories?status=error", "/jobs/1#log", "/a//b"]:
+        assert _safe_next(url) == url
+    for url in [
+        None,
+        "",
+        "jobs",
+        "//evil.example",
+        "/\\evil.example",
+        "/\t/evil.example",
+        "/\n/evil.example",
+        "https://evil.example/",
+        "javascript:alert(1)",
+    ]:
+        assert _safe_next(url) == "/", url
 
 
 def test_session_expiry_for_htmx(settings, engine):
@@ -440,7 +458,7 @@ def test_project_page_main_and_extensions(settings, engine):
         "poll_interval_minutes": "60",
         "active": "true",
     }
-    # Одно хранилище конфигурации переносится в одну конфигурацию сервиса (ADR 0011).
+    # Одно хранилище конфигурации переносится в одну конфигурацию сервиса.
     r = post(c, "/repositories/new", data, page="/repositories/new")
     assert r.status_code == 422 and "уже переносится" in r.text
     r = post(c, "/repositories/new", data | {"storage_name": "print"}, page="/repositories/new")

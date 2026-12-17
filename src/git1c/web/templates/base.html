@@ -59,7 +59,7 @@
         {{ ui.icon("monitor", "theme-system") }}{{ ui.icon("sun", "theme-light") }}{{ ui.icon("moon", "theme-dark") }}<span class="theme-label">Тема: системная</span>
       </button>
       {% if user %}
-      <span class="user">{{ ui.icon("user") }}<span class="user-name">{{ user.username }}</span></span>
+      <a class="user" href="/account/password" title="Сменить пароль">{{ ui.icon("user") }}<span class="user-name">{{ user.username }}</span><span class="sr-only">: сменить пароль</span></a>
       <form method="post" action="/logout">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="btn ghost small" type="submit">{{ ui.icon("log-out") }}<span class="hide-narrow">Выйти</span><span class="sr-only show-narrow">Выйти</span></button>

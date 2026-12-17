@@ -29,7 +29,7 @@ UPLOAD_REF = "refs/git1c/upload"
 
 SOURCE_DIR = "src"
 GITIGNORE_BASE = f"/{SOURCE_DIR}/ConfigDumpInfo.xml\n"
-# cf поставщиков хранятся как выгрузка в ветках vendor/… и восстанавливаются при сборке (ADR 0007).
+# cf поставщиков хранятся как выгрузка в ветках vendor/… и восстанавливаются при сборке.
 GITIGNORE_VENDORS = f"/{SOURCE_DIR}/Ext/ParentConfigurations/*.cf\n"
 GITIGNORE = GITIGNORE_BASE
 
@@ -339,7 +339,7 @@ class GitRepo:
             return {}
         fmt = "%H%x1f%(trailers:key=Repo-Id,valueonly)%x1f%(trailers:key=Repo-Version,valueonly)%x1f%B%x1e"
         result: dict[int, tuple[str, str]] = {}
-        # Только первые родители: коммиты веток поставщиков в учёт версий не попадают (ADR 0004).
+        # Только первые родители: коммиты веток поставщиков в учёт версий не попадают.
         for rec in self.git("log", "--first-parent", f"--format={fmt}").split("\x1e"):
             parts = rec.strip("\n").split("\x1f")
             if len(parts) != 4:

@@ -1,4 +1,4 @@
-"""Снимки базы (ADR 0004, ADR 0005).
+"""Снимки базы.
 
 Снимок — одноимённый аннотированный тег ``snapshot/<ГГГГММДДTЧЧММССZ>`` на вершине ветки
 каждого проекта базы. Теги создаются через API GitLab: сначала в проектах расширений,
@@ -200,7 +200,7 @@ def ensure_template_project(gl, path: str, ref: str) -> None:
 
 
 def build_ci_yaml(template_project: str, template_ref: str, config_project: str) -> str:
-    """``.gitlab-ci.yml`` проекта сборки: подключение общего шаблона git1c (ADR 0005)."""
+    """``.gitlab-ci.yml`` проекта сборки: подключение общего шаблона git1c."""
     q = json.dumps  # строка JSON — допустимая строка YAML
     return (
         "# Сборка базы git1c: шаблон подключается из центрального проекта шаблонов.\n"

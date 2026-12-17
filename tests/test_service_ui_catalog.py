@@ -146,7 +146,7 @@ def test_service_params(settings, engine):
 
 def test_times_rendered_in_ui_timezone(settings, engine):
     """Даты выводит сервер в поясе из настроек: не зависит от скрипта в кэше браузера
-    (пилот 0.4.0: после обновления браузер показывал время по старому скрипту)."""
+    (после обновления браузер показывал время по старому скрипту)."""
     import datetime as dt
 
     from sqlalchemy import update
@@ -170,7 +170,7 @@ def test_times_rendered_in_ui_timezone(settings, engine):
 
 def test_job_start_and_relative_times(settings, engine):
     """«Поставлено» и «Начато» — разные моменты (задание ждало worker), длительность — без
-    ожидания в очереди; «… назад» выводит сервер, а не только скрипт (пилот 0.5.0: при
+    ожидания в очереди; «… назад» выводит сервер, а не только скрипт (при
     автообновлении страницы время «прыгало» между датой и «… назад»)."""
     import datetime as dt
 

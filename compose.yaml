@@ -1,9 +1,9 @@
-# git1c со встроенным PostgreSQL (режим по умолчанию). Ниже — запуск из исходного кода; в архиве
-# релиза этот файл уже ссылается на готовые образы (docs/operations.md, «Установка на новой машине»).
+# git1c со встроенным PostgreSQL (режим по умолчанию). Установка: https://proapdex.github.io/git1c/install/compose/
+# В архиве выпуска файл ссылается на опубликованные образы этой версии. Запуск из исходного кода:
 #   mkdir -p secrets && docker run --rm -u "$(id -u):$(id -g)" -v "$PWD/secrets:/secrets" git1c-api:local git1c gen-secrets --dir /secrets
 #   docker compose up -d --build
-# Внешний PostgreSQL: docker compose -f compose.yaml -f compose.external-db.yaml up -d
-#   (без сертификата от вашего CA — compose.external-db-require.yaml; см. README)
+# Внешний PostgreSQL — compose.external-db.yaml или compose.external-db-require.yaml:
+#   https://proapdex.github.io/git1c/install/external-db/
 
 name: git1c
 
@@ -23,7 +23,7 @@ x-app: &app
     GIT1C_ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
     GIT1C_METRICS_AUTH: ${GIT1C_METRICS_AUTH:-token}
     GIT1C_COOKIE_SECURE: ${GIT1C_COOKIE_SECURE:-false}
-    # Каталог файлов cf и cfe (ADR 0006): общий том api (загрузка) и worker (перенос).
+    # Каталог файлов cf и cfe: общий том api (загрузка) и worker (перенос).
     GIT1C_DROP_DIR: /drop
     GIT1C_LOG_LEVEL: ${GIT1C_LOG_LEVEL:-INFO}
   secrets: [db_password, secret_key, encryption_key]

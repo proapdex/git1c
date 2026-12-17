@@ -1,7 +1,7 @@
-"""REST API настроек переноса (этап 2): базы, хранилища, подключения GitLab, источники
+"""REST API настроек переноса: базы, хранилища, подключения GitLab, источники
 лицензий, служебные базы, авторы, поставщики, настройки сервиса; просмотр версий и заданий.
 
-Доступ — Basic или токен с правом ``api`` (ADR 0003). Секреты шифруются ключом
+Доступ — Basic или токен с правом ``api``. Секреты шифруются ключом
 ``GIT1C_ENCRYPTION_KEY`` и наружу не отдаются.
 """
 
@@ -127,7 +127,7 @@ def build_router(settings: Settings, svc: Service | None = None) -> APIRouter:
         svc.license_delete(db, get(db, LicenseSource, src_id, "источник лицензий"))
         return Response(status_code=204)
 
-    # --- служебные базы (ADR 0008) ---
+    # --- служебные базы ---
 
     InfobasePatch = s.partial(s.ServiceInfobaseCreate)
 
@@ -169,7 +169,7 @@ def build_router(settings: Settings, svc: Service | None = None) -> APIRouter:
         svc.infobase_delete(db, get(db, ServiceInfobase, ib_id, "служебная база"))
         return Response(status_code=204)
 
-    # --- платформы и хранилища (ADR 0011) ---
+    # --- платформы и хранилища ---
 
     def platform_out(db: Session, row: Platform) -> s.PlatformOut:
         storages, repos = svc.platform_usage(db, row.id)
@@ -424,7 +424,7 @@ def build_router(settings: Settings, svc: Service | None = None) -> APIRouter:
     def settings_put(db: Db, _: ApiUser, data: s.ServiceSettingsIn) -> s.ServiceSettingsOut:
         return svc.settings_put(db, data)
 
-    # --- каталог файлов cf и cfe (ADR 0006) ---
+    # --- каталог файлов cf и cfe ---
 
     def drop_out(db: Session, item: DropItem) -> s.DropItemOut:
         base_id = db.scalar(select(Base1c.id).where(Base1c.drop_dir == item.dir))

@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Вопрос по установке или настройке
+    url: https://github.com/proapdex/git1c/discussions/categories/q-a
+    about: Вопросы — в Discussions, раздел «Вопросы и ответы». Issues — для ошибок и предложений.
   - name: Сообщить об уязвимости
     url: https://github.com/proapdex/git1c/security/advisories/new
     about: Уязвимости — только закрытым сообщением, не в Issues.

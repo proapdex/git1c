@@ -24,7 +24,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - run: sh ci/release-check.sh
@@ -36,7 +36,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Образы и архив развёртывания
         env:
           CI_REGISTRY: ghcr.io
@@ -47,7 +47,7 @@ jobs:
           CI_REGISTRY_IMAGE="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           export CI_REGISTRY_IMAGE
           sh ci/build.sh "${CI_COMMIT_TAG#v}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist
           path: dist/
@@ -59,8 +59,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist
           path: dist/
@@ -68,7 +70,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sh ci/notes.sh "${CI_COMMIT_TAG#v}"
+          # Описание — изменения всех версий после прошлого опубликованного выпуска (старший тег ниже):
+          # промежуточные выпуски публикуются не всегда.
+          version="${CI_COMMIT_TAG#v}"
+          previous=$(
+            {
+              git tag -l 'v*' | sed -n 's/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$/\1/p'
+              echo "$version"
+            } | sort -u -t. -k1,1n -k2,2n -k3,3n | awk -v v="$version" '$0 == v { print p; exit } { p = $0 }'
+          )
+          sh ci/notes.sh "$version" "$previous"
           # Latest — только у самой старшей версии. Повтор (Re-run) обновляет уже созданный релиз.
           latest=false
           [ "$(sh ci/is-latest.sh "${CI_COMMIT_TAG#v}")" = no ] || latest=true

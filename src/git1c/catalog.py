@@ -1,11 +1,11 @@
-"""Проверки и правила для настроек переноса: имена веток и путей GitLab, поставщики (ADR 0004)."""
+"""Проверки и правила для настроек переноса: имена веток и путей GitLab, поставщики."""
 
 from __future__ import annotations
 
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-# Префиксы веток и тегов, которые сервис использует сам (ADR 0004).
+# Префиксы веток и тегов, которые сервис использует сам.
 RESERVED_REF_PREFIXES = ("vendor/", "snapshot/")
 
 SOURCE_KINDS = ("tool1cd", "designer")
@@ -15,7 +15,7 @@ SETTING_OWN_VENDOR = "own_vendor_name"
 # Часовой пояс дат в веб-интерфейсе (для всех пользователей).
 SETTING_UI_TIMEZONE = "ui_timezone"
 DEFAULT_UI_TIMEZONE = "Europe/Moscow"
-# Путь проекта сборки в группе базы (ADR 0005): проекты хранилищ его занимать не могут.
+# Путь проекта сборки в группе базы: проекты хранилищ его занимать не могут.
 BUILD_PROJECT = "build"
 
 _PLATFORM = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
@@ -91,7 +91,7 @@ def check_platform_version(value: str) -> str:
     return value
 
 
-# --- хранилища (ADR 0011) ---
+# --- хранилища ---
 
 # Виды адресов хранилища в порядке попыток: при недоступности адреса — следующий.
 STORAGE_ADDRESS_KINDS = ("tcp", "http", "file")
